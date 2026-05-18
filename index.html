@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Diagnósticos Matemáticos | Liceo Napoleón Quesada Salazar</title>
+
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- MathJax for high-quality mathematical rendering -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['\\[','\\]'],['$$','$$']] },
+      options: { skipHtmlTags: ['script','noscript','style','textarea'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+
+  <!-- Chart.js for premium admin statistics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ── BASE & DESIGN SYSTEM ─────────────────────────────────────────── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: hsl(243, 75%, 59%);
+      --primary-glow: hsla(243, 75%, 59%, 0.15);
+      --primary-light: hsl(243, 85%, 96%);
+      --secondary: hsl(165, 100%, 36%);
+      --secondary-light: hsl(165, 80%, 95%);
+      --accent: hsl(17, 100%, 60%);
+      --accent-light: hsl(17, 90%, 95%);
+      --dark: hsl(210, 29%, 20%);
+      --light: hsl(220, 20%, 97%);
+      --success: hsl(145, 63%, 42%);
+      --warning: hsl(45, 100%, 51%);
+      --danger: hsl(354, 70%, 54%);
+      --info: hsl(200, 95%, 48%);
+      --glass-bg: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.25);
+      --card-shadow: 0 10px 30px rgba(45, 52, 54, 0.08);
+      --hover-shadow: 0 15px 40px rgba(108, 92, 231, 0.18);
+    }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--dark);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ── SCROLLBAR ──────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--light); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+    /* ── FLOATING HEADER ────────────────────────────────────────────────── */
+    .header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 0.8rem 1.5rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      animation: slideDown 0.5s ease;
+      border-bottom: 1px solid rgba(108, 92, 231, 0.1);
+    }
+    @keyframes slideDown { from { transform: translateY(-100%) } to { transform: translateY(0) } }
+    .header-content {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+    }
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--primary) 0%, #a8a4e8 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      animation: pulse 2s infinite;
+      box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.05) } }
+    .logo h1 { color: var(--primary); font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+    .logo span { display: block; font-size: 0.78rem; color: var(--secondary); font-weight: 600; font-style: italic; }
+    .nav-menu { display: flex; gap: 0.5rem; align-items: center; }
+    .nav-btn {
+      padding: 0.5rem 1.1rem;
+      border: none;
+      background: linear-gradient(135deg, var(--primary) 0%, #8574e8 100%);
+      color: white;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+    }
+    .nav-btn:hover { background: var(--secondary); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 184, 148, 0.3); }
+    .nav-btn.accent { background: linear-gradient(135deg, var(--accent) 0%, #ff8e63 100%); box-shadow: 0 4px 10px rgba(255, 107, 53, 0.2); }
+    .nav-btn.accent:hover { background: var(--secondary); }
+
+    /* ── LAYOUT CONTAINER ───────────────────────────────────────────────── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 105px 20px 40px;
+      min-height: calc(100vh - 60px);
+    }
+
+    /* ── CARDS & ANIMATIONS ────────────────────────────────────────────── */
+    .section-card {
+      background: var(--glass-bg);
+      border-radius: 28px;
+      padding: 2.2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.6s ease;
+    }
+    .section-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+    }
+    .section-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+      border-color: rgba(108, 92, 231, 0.2);
+    }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title {
+      color: var(--primary); font-size: 1.8rem; margin-bottom: 0.8rem; font-weight: 700;
+      display: flex; align-items: center; gap: 0.6rem; border-bottom: 3px solid var(--secondary-light);
+      padding-bottom: 0.5rem;
+    }
+    .section-subtitle {
+      color: #57606f; font-size: 0.95rem; margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #f1f2f6 0%, #e4e7eb 100%);
+      padding: 0.8rem 1.2rem; border-radius: 14px; line-height: 1.6;
+    }
+
+    /* ── STUNNING PORTAL / LOGIN ────────────────────────────────────────── */
+    .portal-hero {
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.92), rgba(118, 75, 162, 0.92)),
+                  url('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&q=80&w=1200') center/cover;
+      border-radius: 28px; padding: 3.5rem 2.2rem; text-align: center; color: white;
+      margin-bottom: 2rem; position: relative; overflow: hidden; box-shadow: var(--card-shadow);
+    }
+    .portal-hero::before {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 60%);
+      animation: spinHero 25s linear infinite; pointer-events: none;
+    }
+    @keyframes spinHero { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+    .portal-hero-badge {
+      display: inline-block; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(5px);
+      padding: 0.4rem 1.2rem; border-radius: 30px; font-size: 0.85rem; font-weight: 600;
+      margin-bottom: 1.2rem; border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .portal-hero h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.6rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+    .portal-hero p { font-size: 1.1rem; opacity: 0.9; max-width: 750px; margin: 0 auto; line-height: 1.6; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-weight: 600; font-size: 0.88rem; color: var(--primary); }
+    .form-control {
+      padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 12px;
+      font-size: 0.95rem; font-family: inherit; transition: all 0.3s; background: #fafafa;
+    }
+    .form-control:focus {
+      outline: none; border-color: var(--primary); background: white;
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    /* Grade Cards Selector */
+    .grade-selector {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1.5rem 0;
+    }
+    .grade-card {
+      background: white; border: 2px solid #edf2f7; border-radius: 20px; padding: 1.5rem 1rem;
+      text-align: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--card-shadow); display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .grade-card:hover {
+      border-color: var(--primary); transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 10px 25px rgba(108, 92, 231, 0.15);
+    }
+    .grade-card.active {
+      border-color: var(--primary); background: var(--primary-light);
+      box-shadow: 0 8px 20px rgba(108, 92, 231, 0.2);
+    }
+    .grade-card-icon {
+      font-size: 2.2rem; display: block; transition: transform 0.3s;
+    }
+    .grade-card:hover .grade-card-icon { transform: scale(1.1) rotate(5deg); }
+    .grade-card-title { font-weight: 700; font-size: 1.15rem; color: var(--dark); margin-top: 0.4rem; }
+    .grade-card-desc { font-size: 0.78rem; color: #718096; }
+
+    .action-btn {
+      width: 100%; padding: 1.1rem; border: none; border-radius: 16px; font-size: 1.1rem;
+      font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.3s;
+      background: linear-gradient(135deg, var(--primary) 0%, #8367e2 100%); color: white;
+      box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3); letter-spacing: 1px;
+    }
+    .action-btn:hover {
+      background: linear-gradient(135deg, var(--secondary) 0%, #3fe7c1 100%);
+      transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 184, 148, 0.4);
+    }
+    .action-btn:active { transform: translateY(0); }
+
+    /* ── DYNAMIC TEST SCREEN ────────────────────────────────────────────── */
+    .test-topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      background: var(--primary-light); padding: 1rem 1.5rem; border-radius: 18px;
+      margin-bottom: 1.8rem; border-left: 5px solid var(--primary); gap: 1rem;
+    }
+    .test-student-tag { font-weight: 600; font-size: 0.95rem; color: var(--primary); }
+    .test-progress-container { display: flex; align-items: center; gap: 0.8rem; flex: 1; justify-content: flex-end; min-width: 200px; }
+    .test-progress-bar-bg { width: 150px; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+    .test-progress-bar-fill { height: 100%; width: 0%; background: var(--secondary); transition: width 0.3s; }
+    .test-progress-text { font-size: 0.85rem; font-weight: 700; color: var(--dark); min-width: 60px; text-align: right; }
+
+    .test-part-header {
+      background: var(--primary); color: white; padding: 0.8rem 1.4rem; border-radius: 14px;
+      margin: 2rem 0 1.2rem; font-weight: 700; font-size: 1.15rem; display: flex;
+      justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(108, 92, 231, 0.15);
+    }
+    .test-part-badge { background: rgba(255,255,255,0.22); font-size: 0.8rem; padding: 0.3rem 0.8rem; border-radius: 30px; }
+
+    .question-card {
+      background: white; border: 2px solid #edf2f7; border-radius: 20px; padding: 1.5rem;
+      margin-bottom: 1.5rem; transition: all 0.3s; position: relative;
+    }
+    .question-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .question-header { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 1rem; }
+    .question-num {
+      width: 32px; height: 32px; background: var(--primary); color: white; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .question-text { font-size: 1.05rem; font-weight: 600; color: var(--dark); line-height: 1.6; }
+
+    /* Custom Radio Option Matrix */
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1rem; }
+    @media(max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+    .radio-option {
+      display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1.2rem;
+      background: #fafafa; border: 2px solid #edf2f7; border-radius: 12px; cursor: pointer;
+      transition: all 0.2s; font-size: 0.95rem; font-weight: 500;
+    }
+    .radio-option:hover { background: var(--primary-light); border-color: var(--primary); }
+    .radio-option.selected { background: var(--primary-light); border-color: var(--primary); }
+    .radio-option input[type=radio] { accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; }
+    .radio-option label { cursor: pointer; flex: 1; }
+
+    /* Input short answers styling */
+    .numeric-input-wrapper { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+    .numeric-input {
+      max-width: 250px; padding: 0.7rem 1.1rem; border: 2px solid #e2e8f0; border-radius: 10px;
+      font-size: 1rem; transition: all 0.3s; font-family: inherit; font-weight: 600; text-align: center;
+    }
+    .numeric-input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 4px var(--secondary-light); }
+    .numeric-help-text { font-size: 0.8rem; color: #718096; }
+
+    /* Detailed development textarea */
+    .dev-textarea-wrapper { margin-top: 1rem; }
+    .dev-textarea {
+      width: 100%; min-height: 120px; padding: 0.8rem 1.1rem; border: 2px solid #e2e8f0; border-radius: 12px;
+      font-size: 0.95rem; font-family: inherit; resize: vertical; transition: all 0.3s; background: #fafafa;
+      line-height: 1.6;
+    }
+    .dev-textarea:focus { outline: none; border-color: var(--accent); background: white; box-shadow: 0 0 0 4px var(--accent-light); }
+
+    /* ── STUNNING INDIVIDUAL EVALUATION REPORT ───────────────────────────── */
+    .result-dashboard { display: grid; grid-template-columns: 1.2fr 2fr; gap: 2rem; }
+    @media(max-width: 850px) { .result-dashboard { grid-template-columns: 1fr; } }
+    .result-summary-card {
+      background: white; border-radius: 24px; border: 1px solid var(--glass-border);
+      padding: 2rem; box-shadow: var(--card-shadow); text-align: center; display: flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 1rem; height: 100%;
+    }
+    .result-radial-gauge { position: relative; width: 160px; height: 160px; }
+    .result-radial-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+    .result-radial-track { fill: none; stroke: #edf2f7; stroke-width: 14; }
+    .result-radial-fill { fill: none; stroke: var(--primary); stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray 1s ease; }
+    .result-radial-text {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-size: 2.2rem; font-weight: 800; color: var(--primary);
+    }
+    .result-score-lbl { font-size: 0.9rem; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: 1px; }
+    .result-badge {
+      display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 700; font-size: 0.9rem; color: white;
+    }
+
+    .result-stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; }
+    .result-stats-table th { background: var(--primary); color: white; padding: 0.75rem 1rem; font-weight: 600; text-align: left; }
+    .result-stats-table td { padding: 0.7rem 1rem; border-bottom: 1px solid #edf2f7; }
+    .result-stats-table tr:last-child td { border: none; }
+    .result-indicator-badge {
+      display: inline-block; padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: white;
+    }
+    .result-indicator-badge.mastered { background: var(--success); }
+    .result-indicator-badge.deficient { background: var(--danger); }
+
+    .indicator-card {
+      background: #fafafa; border-radius: 16px; padding: 1.2rem; border-left: 5px solid;
+      margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.3rem; transition: transform 0.2s;
+    }
+    .indicator-card:hover { transform: translateX(4px); }
+    .indicator-card.mastered { border-left-color: var(--success); }
+    .indicator-card.deficient { border-left-color: var(--danger); }
+    .indicator-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .indicator-card-code { font-weight: 700; font-size: 0.78rem; background: #e2e8f0; padding: 0.2rem 0.6rem; border-radius: 20px; }
+    .indicator-card-status { font-weight: 700; font-size: 0.8rem; }
+    .indicator-card-desc { font-size: 0.9rem; font-weight: 600; color: var(--dark); }
+    .indicator-card-detail { font-size: 0.8rem; color: #718096; font-style: italic; }
+
+    /* ── TEACHER ADMIN DASHBOARD ────────────────────────────────────────── */
+    .admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.8rem; }
+    .admin-kpi {
+      background: white; border-radius: 18px; padding: 1.2rem; text-align: center;
+      box-shadow: var(--card-shadow); border-top: 5px solid var(--primary); transition: all 0.3s;
+    }
+    .admin-kpi:hover { transform: translateY(-4px); box-shadow: var(--hover-shadow); }
+    .admin-kpi.green { border-top-color: var(--secondary); }
+    .admin-kpi.orange { border-top-color: var(--accent); }
+    .admin-kpi.red { border-top-color: var(--danger); }
+    .admin-kpi-val { font-size: 1.8rem; font-weight: 800; color: var(--primary); display: block; }
+    .admin-kpi.green .admin-kpi-val { color: var(--secondary); }
+    .admin-kpi.orange .admin-kpi-val { color: var(--accent); }
+    .admin-kpi.red .admin-kpi-val { color: var(--danger); }
+    .admin-kpi-lbl { font-size: 0.75rem; color: #718096; font-weight: 600; text-transform: uppercase; margin-top: 0.2rem; }
+
+    /* Chart wrappers */
+    .admin-charts-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    @media(max-width: 800px) { .admin-charts-grid { grid-template-columns: 1fr; } }
+    .chart-container {
+      background: white; border-radius: 22px; padding: 1.5rem; box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border); width: 100%; position: relative; height: 320px;
+    }
+    .chart-title { font-weight: 700; font-size: 1rem; color: var(--dark); margin-bottom: 0.8rem; text-align: center; }
+
+    /* Filters bar */
+    .filter-bar {
+      display: flex; gap: 0.8rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;
+      background: #f8fafc; padding: 0.8rem 1.2rem; border-radius: 16px; border: 1px solid #e2e8f0;
+    }
+    .filter-lbl { font-weight: 700; font-size: 0.88rem; color: var(--primary); }
+
+    /* Passcode modal overlays */
+    .passcode-modal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(45, 52, 54, 0.65);
+      backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+    .passcode-box {
+      background: white; border-radius: 24px; padding: 2.2rem; max-width: 400px; width: 90%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center; position: relative;
+    }
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+    /* ── TABLES ─────────────────────────────────────────────────────────── */
+    .table-container { width: 100%; overflow-x: auto; margin-top: 1rem; border-radius: 16px; border: 1px solid #edf2f7; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 600px; }
+    .admin-table th { background: var(--primary); color: white; padding: 0.8rem 1rem; font-weight: 600; text-align: left; }
+    .admin-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #edf2f7; background: white; }
+    .admin-table tr:hover td { background: var(--primary-light); }
+    .admin-table tr:last-child td { border: none; }
+
+    /* UI Badges */
+    .badge-r { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: white; }
+    .badge-r.exc { background: var(--primary); }
+    .badge-r.vgb { background: var(--secondary); }
+    .badge-r.sat { background: var(--info); }
+    .badge-r.bas { background: var(--warning); color: var(--dark); }
+    .badge-r.ins { background: var(--danger); }
+
+    .btn-sm {
+      padding: 0.3rem 0.7rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.75rem;
+      cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+    }
+    .btn-sm.primary { background: var(--primary-light); color: var(--primary); }
+    .btn-sm.primary:hover { background: var(--primary); color: white; }
+    .btn-sm.danger { background: #fee2e2; color: #ef4444; }
+    .btn-sm.danger:hover { background: #ef4444; color: white; }
+
+    /* ── SYSTEM UTILS ───────────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .flex-row-gap { display: flex; gap: 0.8rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+    /* ── PIE DE PAGINA / FOOTER ────────────────────────────────────────── */
+    .footer {
+      text-align: center; color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; padding: 3rem 0 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 3rem; line-height: 1.7;
+    }
+    .footer strong { color: white; }
+
+    /* Printing layouts adjustments */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .header, .footer, .nav-menu, .btn-sm, .action-btn, .filter-bar, .test-topbar { display: none !important; }
+      .container { padding-top: 10px; }
+      .section-card { box-shadow: none !important; border: none !important; background: white !important; margin-bottom: 0 !important; break-inside: avoid; }
+      .section-card::before { display: none !important; }
+      .result-dashboard { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PROGRESS SLIDING BAR -->
+  <div class="test-progress-bar-fill" id="progressBarGlobal" style="position: fixed; top: 0; left: 0; height: 4px; z-index: 9999; width: 0%;"></div>
+
+  <!-- ── FLOAT NAVIGATION HEADER ────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo" onclick="app.showPage('portal')">
+        <div class="logo-icon">📐</div>
+        <div>
+          <h1>Sistema de Diagnósticos</h1>
+          <span>  · Departamento de Matemática</span>
+        </div>
+      </div>
+      <nav class="nav-menu" id="navMenu">
+        <button onclick="app.showPage('portal')" class="nav-btn">🏠 Inicio</button>
+        <button onclick="app.checkAdminAccess()" class="nav-btn accent">🔑 Panel Docente</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── MAIN CONTENT SYSTEM ────────────────────────────────────────────────── -->
+  <div class="container">
+
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         SCREEN 1: INSTITUTIONAL PORTAL (ENTRY)
+         ══════════════════════════════════════════════════════════════════════════ -->
+    <div id="page-portal" class="page-container">
+      <div class="portal-hero">
+        <div class="portal-hero-badge">📋 Instrumento de Evaluación Diagnóstica · Ciclo Lectivo 2026</div>
+        <h2>Diagnóstico de Habilidades Matemáticas</h2>
+        <p>Plataforma oficial para la valoración formativa de conocimientos previos de los estudiantes de secundaria, totalmente alineada con las habilidades e indicadores curriculares oficiales del Ministerio de Educación Pública (MEP).</p>
+      </div>
+
+      <div class="section-card">
+        <h2 class="section-title">👤 Datos de Identificación Estudiantil</h2>
+        <div class="section-subtitle">Complete la información requerida de manera clara antes de iniciar su evaluación diagnóstica. Todos los campos marcados con (*) son obligatorios.</div>
+
+        <form id="portalForm" onsubmit="app.startDiagnostic(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="p_nombre">📝 Nombre(s) del Estudiante *</label>
+              <input type="text" class="form-control" id="p_nombre" required placeholder="Ej: María Celeste">
+            </div>
+            <div class="form-group">
+              <label for="p_apellido1">Primer Apellido *</label>
+              <input type="text" class="form-control" id="p_apellido1" required placeholder="Ej: Angulo">
+            </div>
+            <div class="form-group">
+              <label for="p_apellido2">Segundo Apellido *</label>
+              <input type="text" class="form-control" id="p_apellido2" required placeholder="Ej: Tijerino">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="p_institucion">🏫 Institución Educativa *</label>
+              <input type="text" class="form-control" id="p_institucion" required value="Liceo Napoleón Quesada Salazar">
+            </div>
+            <div class="form-group">
+              <label for="p_seccion">🏫 Sección Académica *</label>
+              <input type="text" class="form-control" id="p_seccion" required placeholder="Ej: 9-9 o 7-2">
+            </div>
+            <div class="form-group">
+              <label for="p_email_dest">📧 Correo del Docente / Destinatario *</label>
+              <input type="email" class="form-control" id="p_email_dest" required value="ucrenator@gmail.com" placeholder="Correo donde se enviará el diagnóstico">
+            </div>
+          </div>
+
+          <h3 style="font-weight: 700; color: var(--primary); margin: 1.5rem 0 0.8rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>📚</span> Seleccione su Nivel Académico correspondiente:
+          </h3>
+          <div class="section-subtitle" style="margin-bottom: 1rem; padding: 0.5rem 1rem;">Cada nivel cargará dinámicamente un banco de preguntas específico basado en su programa curricular MEP.</div>
+
+          <div class="grade-selector" id="gradeCardSelector">
+            <div class="grade-card" data-grade="7">
+              <span class="grade-card-icon">📕</span>
+              <span class="grade-card-title">Séptimo Año</span>
+              <span class="grade-card-desc">7° Grado MEP</span>
+            </div>
+            <div class="grade-card" data-grade="8">
+              <span class="grade-card-icon">📘</span>
+              <span class="grade-card-title">Octavo Año</span>
+              <span class="grade-card-desc">8° Grado MEP</span>
+            </div>
+            <div class="grade-card" data-grade="9">
+              <span class="grade-card-icon">📙</span>
+              <span class="grade-card-title">Noveno Año</span>
+              <span class="grade-card-desc">9° Grado MEP</span>
+            </div>
+            <div class="grade-card" data-grade="10">
+              <span class="grade-card-icon">📗</span>
+              <span class="grade-card-title">Décimo Año</span>
+              <span class="grade-card-desc">10° Grado MEP</span>
+            </div>
+            <div class="grade-card" data-grade="11">
+              <span class="grade-card-icon">📓</span>
+              <span class="grade-card-title">Undécimo Año</span>
+              <span class="grade-card-desc">11° Grado MEP</span>
+            </div>
+          </div>
+
+          <button type="submit" class="action-btn" style="margin-top: 1.5rem;">
+            🚀 INICIAR DIAGNÓSTICO MATEMÁTICO
+          </button>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         SCREEN 2: ACTIVE DYNAMIC TEST RESOLVER
+         ══════════════════════════════════════════════════════════════════════════ -->
+    <div id="page-test" class="page-container hidden">
+      <div class="section-card">
+        <div class="test-topbar">
+          <div class="test-student-tag">
+            👤 Estudiante: <span id="ts_studentName" style="color: var(--dark); font-weight: 700;">—</span> &nbsp;|&nbsp; 
+            🏫 Nivel: <span id="ts_gradeLabel" style="color: var(--dark); font-weight: 700;">—</span> &nbsp;|&nbsp; 
+            🏫 Sección: <span id="ts_sectionLabel" style="color: var(--dark); font-weight: 700;">—</span>
+          </div>
+          <div class="test-progress-container">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #718096;">Progreso:</span>
+            <div class="test-progress-bar-bg">
+              <div class="test-progress-bar-fill" id="ts_progressFill"></div>
+            </div>
+            <span class="test-progress-text" id="ts_progressText">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="section-subtitle" style="font-weight: 500; font-size: 0.92rem;">
+          📌 <strong>Instrucciones Generales:</strong> Resuelva con atención cada ejercicio de la prueba. Para las preguntas de desarrollo o complete, realice los cálculos correspondientes y escriba únicamente la respuesta final requerida en formato simplificado.
+        </div>
+
+        <!-- Dynamic Questions Form -->
+        <form id="diagnosticQuestionsForm" onsubmit="app.submitDiagnostic(event)">
+          <div id="dynamicQuestionsWrapper">
+            <!-- Dynamic elements will be inserted here by JS -->
+          </div>
+
+          <!-- Form additional details -->
+          <div class="test-part-header">
+            <span>⏱️ Metadatos e Información de Cierre</span>
+            <span class="test-part-badge">Encuesta final</span>
+          </div>
+
+          <div class="question-card">
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label style="font-weight: 700; font-size: 1rem; color: var(--dark);">⏱️ ¿Cuánto tiempo aproximado dedicó a completar esta prueba?</label>
+              <div class="radio-option" style="margin-top: 0.6rem; display: inline-flex; width: auto; margin-right: 1rem;">
+                <input type="radio" name="p_survey_time" value="menos de 20 min" id="time_opt1" required>
+                <label for="time_opt1">Menos de 20 min</label>
+              </div>
+              <div class="radio-option" style="margin-top: 0.6rem; display: inline-flex; width: auto; margin-right: 1rem;">
+                <input type="radio" name="p_survey_time" value="20-40 min" id="time_opt2">
+                <label for="time_opt2">20 – 40 min</label>
+              </div>
+              <div class="radio-option" style="margin-top: 0.6rem; display: inline-flex; width: auto; margin-right: 1rem;">
+                <input type="radio" name="p_survey_time" value="40-60 min" id="time_opt3">
+                <label for="time_opt3">40 – 60 min</label>
+              </div>
+              <div class="radio-option" style="margin-top: 0.6rem; display: inline-flex; width: auto;">
+                <input type="radio" name="p_survey_time" value="mas de 60 min" id="time_opt4">
+                <label for="time_opt4">Más de 60 min</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="p_comments" style="font-weight: 700; font-size: 1rem; color: var(--dark);">💬 Comentarios, dudas o dificultades observadas (opcional)</label>
+              <textarea class="form-control" id="p_comments" rows="3" placeholder="Escriba aquí sus anotaciones sobre algún ejercicio o dudas generales..."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="action-btn" style="margin-top: 1rem;">
+            📤 EVALUAR Y ENVIAR RESPUESTAS AL PROFESOR
+          </button>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         SCREEN 3: STUDENT RESULT DASHBOARD
+         ══════════════════════════════════════════════════════════════════════════ -->
+    <div id="page-result" class="page-container hidden">
+      <div class="section-card">
+        <h2 class="section-title">🎉 Resultado de su Diagnóstico Académico</h2>
+        <div class="section-subtitle">Evaluación formativa automatizada y mapeo de habilidades para el Ministerio de Educación Pública (MEP).</div>
+
+        <div class="result-dashboard">
+          <!-- Score gauge card -->
+          <div>
+            <div class="result-summary-card">
+              <div class="result-radial-gauge">
+                <svg class="result-radial-svg">
+                  <circle class="result-radial-track" cx="80" cy="80" r="68"></circle>
+                  <circle class="result-radial-fill" id="res_gaugeFill" cx="80" cy="80" r="68" stroke-dasharray="427" stroke-dashoffset="427"></circle>
+                </svg>
+                <div class="result-radial-text" id="res_scoreText">0%</div>
+              </div>
+              <div class="result-score-lbl">Nota Final</div>
+              <div class="result-badge" id="res_gradeBadge" style="background: var(--primary);">Básico</div>
+              <div style="font-size: 0.95rem; font-weight: 600; color: var(--dark); margin-top: 0.5rem;" id="res_rawScoreText">
+                Puntaje: 0 / 0 puntos obtenidos
+              </div>
+            </div>
+          </div>
+
+          <!-- Individual feedback -->
+          <div>
+            <div class="section-card" style="margin-bottom: 0; padding: 1.5rem; height: 100%;">
+              <h3 style="font-weight: 700; color: var(--primary); font-size: 1.2rem; margin-bottom: 0.6rem;">📋 Perfil de Desempeño Estudiantil</h3>
+              <p id="res_studentIntro" style="font-size: 0.95rem; margin-bottom: 1rem;">Estimado estudiante...</p>
+              
+              <div id="res_feedbackBox" style="padding: 1rem; border-radius: 12px; font-size: 0.9rem; font-weight: 500; margin-bottom: 1rem; line-height: 1.6;">
+                <!-- Dynamically populated based on performance -->
+              </div>
+
+              <div class="flex-row-gap" style="justify-content: flex-start;">
+                <button onclick="window.print()" class="nav-btn">🖨️ Imprimir Reporte</button>
+                <button onclick="app.showPage('portal')" class="nav-btn accent">🏠 Resolver Otro Diagnóstico</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mapped MEP Indicators Section -->
+        <div class="test-part-header" style="margin-top: 2.2rem;">
+          <span>📊 Mapeo y Trazabilidad de Habilidades MEP</span>
+          <span class="test-part-badge">Currículo Oficial de Matemática</span>
+        </div>
+        <div class="section-subtitle">El sistema vincula directamente sus respuestas con los indicadores curriculares del MEP para identificar sus fortalezas y áreas prioritarias de refuerzo.</div>
+
+        <div id="res_indicatorsWrapper">
+          <!-- Dynamic indicator cards will be inserted here by JS -->
+        </div>
+
+        <div style="margin-top: 2rem; padding: 1.2rem; background: var(--primary-light); border-radius: 16px; border-left: 5px solid var(--primary); font-size: 0.88rem; color: #57606f;">
+          <p>📧 <strong>Información de Envío:</strong> Las respuestas detalladas y este reporte pedagógico de desempeño han sido enviados exitosamente al correo especificado: <strong id="res_emailSent">ucrenator@gmail.com</strong> vía <strong>FormSubmit</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════════
+         SCREEN 4: PASSCODE-PROTECTED TEACHER ADMIN PANEL
+         ══════════════════════════════════════════════════════════════════════════ -->
+    <div id="page-admin" class="page-container hidden">
+      <div class="section-card">
+        <h2 class="section-title">🔑 Panel de Administración y Estadísticas</h2>
+        <div class="section-subtitle">Consolidado institucional del Liceo Napoleón Quesada Salazar. Visualización de rendimientos, comparación de grupos y descarga de reportes Excel.</div>
+
+        <!-- ── GOOGLE SHEETS INTEGRATION CARD ───────────────────────────── -->
+        <div style="background:white;border-radius:18px;padding:1.4rem 1.6rem;margin-bottom:1.5rem;box-shadow:var(--card-shadow);border:2px solid #edf2f7;" id="sheetsIntegrationCard">
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <img src="https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico" width="28" height="28" style="border-radius:4px;" onerror="this.style.display='none'">
+            <div style="flex:1;min-width:180px;">
+              <div style="font-weight:700;font-size:0.97rem;color:var(--dark);">Google Sheets — Base de Datos en la Nube</div>
+              <div style="display:flex;align-items:center;gap:0.4rem;margin-top:0.25rem;">
+                <span id="sheets_status_dot" style="width:10px;height:10px;border-radius:50%;background:#cbd5e0;display:inline-block;flex-shrink:0;"></span>
+                <span id="sheets_status_text" style="font-size:0.8rem;color:#718096;">Sin conectar — datos solo en este navegador</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button id="sheets_sync_btn" onclick="app.syncFromGoogleSheets()" class="nav-btn" style="padding:0.35rem 0.8rem;font-size:0.78rem;display:none;">🔄 Sincronizar</button>
+              <button onclick="app.toggleSheetsConfig()" class="nav-btn accent" style="padding:0.35rem 0.8rem;font-size:0.78rem;">⚙️ Configurar</button>
+            </div>
+          </div>
+
+          <div id="sheetsConfigPanel" style="display:none;margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid #edf2f7;">
+            <div style="background:var(--primary-light);border-radius:12px;padding:1rem;margin-bottom:1rem;font-size:0.82rem;color:#4a5568;border-left:4px solid var(--primary);line-height:1.7;">
+              <strong>📋 Pasos para configurar:</strong><br>
+              1. Abra <a href="https://sheets.google.com" target="_blank" style="color:var(--primary);font-weight:600;">Google Sheets</a> y cree una hoja nueva en su Drive.<br>
+              2. En el menú vaya a <strong>Extensiones → Apps Script</strong>.<br>
+              3. Borre el código que aparece y pegue el código del script (botón abajo).<br>
+              4. Haga clic en <strong>Implementar → Nueva implementación → Aplicación web</strong>.<br>
+              5. En "Quién tiene acceso" elija <strong>Cualquier persona</strong>. Autorice y copie la URL.<br>
+              6. Pegue la URL abajo y presione <strong>Conectar</strong>.
+            </div>
+
+            <div style="margin-bottom:1rem;">
+              <button onclick="app.showScriptCode()" style="background:#2d3436;border:none;color:white;border-radius:10px;padding:0.4rem 1rem;cursor:pointer;font-size:0.8rem;font-family:Outfit,sans-serif;font-weight:600;">📄 Ver Código del Script</button>
+            </div>
+
+            <div id="scriptCodeModal" style="display:none;margin-bottom:1rem;background:#1e1e2e;border-radius:14px;padding:1.2rem;position:relative;">
+              <button onclick="document.getElementById('scriptCodeModal').style.display='none'" style="position:absolute;top:0.6rem;right:0.6rem;background:rgba(255,255,255,0.12);border:none;color:white;border-radius:6px;padding:0.15rem 0.55rem;cursor:pointer;font-size:1rem;">✕</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                <span style="color:#a6e3a1;font-size:0.82rem;font-weight:700;">Google Apps Script — copie y pegue este código completo</span>
+                <button onclick="app.copyScriptCode()" style="background:#6c5ce7;border:none;color:white;border-radius:8px;padding:0.3rem 0.85rem;cursor:pointer;font-size:0.78rem;font-family:Outfit,sans-serif;font-weight:600;">📋 Copiar todo</button>
+              </div>
+              <pre id="scriptCodePre" style="color:#cdd6f4;font-size:0.75rem;line-height:1.65;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-word;"></pre>
+            </div>
+
+            <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end;">
+              <div style="flex:1;min-width:280px;">
+                <label style="font-size:0.8rem;font-weight:600;color:#4a5568;margin-bottom:0.3rem;display:block;">URL del Apps Script:</label>
+                <input type="url" id="sheets_url_input" class="form-control" placeholder="https://script.google.com/macros/s/..." style="font-size:0.84rem;">
+              </div>
+              <button id="sheets_connect_btn" onclick="app.connectSheets()" class="nav-btn" style="padding:0.45rem 1.1rem;font-size:0.85rem;white-space:nowrap;">Conectar</button>
+              <button id="sheets_disconnect_btn" onclick="app.disconnectSheets()" style="padding:0.45rem 1rem;font-size:0.85rem;white-space:nowrap;background:var(--danger);color:white;border:none;border-radius:10px;cursor:pointer;font-family:Outfit,sans-serif;font-weight:600;display:none;">Desconectar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── GENERADOR DE ENLACE PARA ESTUDIANTES ──────────────────────── -->
+        <div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:18px;padding:1.5rem 1.6rem;margin-bottom:1.5rem;color:white;">
+          <div style="font-weight:800;font-size:1.05rem;margin-bottom:0.25rem;">🔗 Mi Enlace para Estudiantes</div>
+          <div style="font-size:0.82rem;opacity:0.88;margin-bottom:1.1rem;">Genere su enlace personal y compártalo con sus grupos. Cada diagnóstico llegará directamente a su correo y Google Sheet.</div>
+
+          <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem;">
+            <div style="flex:1;min-width:220px;">
+              <label style="font-size:0.78rem;font-weight:600;opacity:0.85;display:block;margin-bottom:0.3rem;">Su correo docente:</label>
+              <input type="email" id="teacher_email_input" placeholder="su.correo@gmail.com" style="width:100%;padding:0.55rem 0.9rem;border-radius:10px;border:none;font-family:Outfit,sans-serif;font-size:0.87rem;color:#2d3436;">
+            </div>
+            <button onclick="app.generateStudentLink()" style="background:white;color:#6c5ce7;border:none;border-radius:10px;padding:0.58rem 1.2rem;font-family:Outfit,sans-serif;font-weight:700;cursor:pointer;font-size:0.87rem;white-space:nowrap;">✨ Generar enlace</button>
+          </div>
+
+          <div id="generated_link_box" style="display:none;">
+            <div style="font-size:0.78rem;font-weight:600;opacity:0.85;margin-bottom:0.4rem;">Su enlace personalizado:</div>
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.6rem;">
+              <input id="generated_link_url" readonly style="flex:1;min-width:200px;padding:0.52rem 0.9rem;border-radius:10px;border:1px solid rgba(255,255,255,0.3);font-family:Outfit,sans-serif;font-size:0.76rem;background:rgba(255,255,255,0.15);color:white;">
+              <button onclick="app.copyStudentLink()" id="copy_link_btn" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.4);border-radius:10px;padding:0.52rem 1rem;font-family:Outfit,sans-serif;font-weight:600;cursor:pointer;font-size:0.82rem;white-space:nowrap;">📋 Copiar</button>
+              <a id="whatsapp_link_btn" href="#" target="_blank" style="background:#25D366;color:white;border-radius:10px;padding:0.52rem 1rem;font-family:Outfit,sans-serif;font-weight:600;text-decoration:none;font-size:0.82rem;white-space:nowrap;">📱 WhatsApp</a>
+            </div>
+            <div id="link_sheets_info" style="font-size:0.77rem;"></div>
+          </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="admin-kpis">
+          <div class="admin-kpi">
+            <span class="admin-kpi-val" id="ak_totalEvaluated">0</span>
+            <span class="admin-kpi-lbl">Evaluaciones</span>
+          </div>
+          <div class="admin-kpi green">
+            <span class="admin-kpi-val" id="ak_avgScore">0%</span>
+            <span class="admin-kpi-lbl">Promedio</span>
+          </div>
+          <div class="admin-kpi orange">
+            <span class="admin-kpi-val" id="ak_maxScore">0</span>
+            <span class="admin-kpi-lbl">Nota Máxima</span>
+          </div>
+          <div class="admin-kpi red">
+            <span class="admin-kpi-val" id="ak_minScore">0</span>
+            <span class="admin-kpi-lbl">Nota Mínima</span>
+          </div>
+        </div>
+
+        <!-- statistical Filters -->
+        <div class="filter-bar">
+          <span class="filter-lbl">🔍 Filtrar Datos:</span>
+          <select id="af_grade" class="form-control" style="width: auto; padding: 0.4rem 0.8rem; border-radius: 8px;" onchange="app.renderAdminDashboard()">
+            <option value="all">Todos los Grados</option>
+            <option value="7">7° Año (Séptimo)</option>
+            <option value="8">8° Año (Octavo)</option>
+            <option value="9">9° Año (Noveno)</option>
+            <option value="10">10° Año (Décimo)</option>
+            <option value="11">11° Año (Undécimo)</option>
+          </select>
+          <input type="text" id="af_search" class="form-control" placeholder="Buscar por estudiante o sección..." style="width: auto; padding: 0.4rem 0.8rem; border-radius: 8px;" oninput="app.renderAdminDashboard()">
+          
+          <div style="margin-left: auto;" class="flex-row-gap">
+            <button onclick="app.exportToCSV()" class="nav-btn accent" style="padding: 0.4rem 0.9rem; font-size: 0.78rem;">📊 Exportar CSV Excel</button>
+            <button onclick="app.clearDatabase()" class="btn-sm danger" style="padding: 0.45rem 0.9rem; border-radius: 30px;">⚠️ Limpiar Base de Datos</button>
+          </div>
+        </div>
+
+        <!-- Premium Charts Grid -->
+        <div class="admin-charts-grid">
+          <div class="chart-container">
+            <div class="chart-title">📊 Distribución de Rendimiento Académico</div>
+            <canvas id="chartDistribution"></canvas>
+          </div>
+          <div class="chart-container">
+            <div class="chart-title">📈 Rendimiento Promedio por Nivel</div>
+            <canvas id="chartLevels"></canvas>
+          </div>
+        </div>
+
+        <!-- Student evaluations table -->
+        <h3 style="font-weight: 700; color: var(--primary); font-size: 1.15rem; margin-bottom: 0.6rem; border-bottom: 2px solid var(--secondary-light); padding-bottom: 0.4rem;">
+          📋 Historial de Evaluaciones Registradas
+        </h3>
+        <div class="table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Estudiante</th>
+                <th>Grado</th>
+                <th>Sección</th>
+                <th>Nota</th>
+                <th>Rendimiento</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="ak_studentTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ── MATRIZ DE ANÁLISIS POR ÍTEM E INDICADOR ────────────────────── -->
+        <div style="margin-top:2.5rem;">
+          <h3 style="font-weight:700;color:var(--primary);font-size:1.15rem;margin-bottom:0.3rem;border-bottom:2px solid var(--secondary-light);padding-bottom:0.4rem;">
+            📐 Matriz de Análisis por Ítem e Indicador MEP
+          </h3>
+          <p style="font-size:0.82rem;color:#718096;margin-bottom:1rem;">
+            Filtre por un grado específico para ver la matriz. ✅ = Logrado &nbsp;·&nbsp; ❌ = No logrado &nbsp;·&nbsp; Última fila = % de logro grupal por ítem.
+          </p>
+          <div class="table-container" style="border-radius:14px;">
+            <table id="matrizTable" style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+              <tbody id="matrizBody">
+                <tr><td style="padding:1.5rem;color:#718096;font-weight:600;">Seleccione un grado en los filtros para ver la matriz de ítems.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── PASSCODE DIALOG MODAL ────────────────────────────────────────────── -->
+  <div id="adminPasscodeModal" class="passcode-modal hidden">
+    <div class="passcode-box">
+      <h3 style="color: var(--primary); font-weight: 700; font-size: 1.25rem; margin-bottom: 0.5rem;">🔑 Acceso Exclusivo Docente</h3>
+      <p style="font-size: 0.82rem; color: #718096; margin-bottom: 1.2rem;">Por favor, digite su contraseña institucional para acceder a la administración y análisis de datos del Liceo Napoleón Quesada Salazar.</p>
+      
+      <input type="password" class="form-control" id="adminPasscodeField" placeholder="Contraseña..." style="text-align: center; font-size: 1.1rem; margin-bottom: 1rem;" onkeydown="if(event.key==='Enter') app.verifyAdminPasscode()">
+      
+      <div style="font-size: 0.75rem; color: #a0aec0; margin-bottom: 1.2rem; font-style: italic;">Sugerencia de acceso para el docente: <strong>mep2026</strong></div>
+
+      <div class="flex-row-gap">
+        <button onclick="app.verifyAdminPasscode()" class="nav-btn">Ingresar</button>
+        <button onclick="app.closePasscodeModal()" class="nav-btn accent">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PIE DE PAGINA / FOOTER ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container" style="padding: 0; min-height: auto;">
+      <p><strong>Liceo Napoleón Quesada Salazar</strong> &nbsp;·&nbsp; Departamento de Matemática &nbsp;·&nbsp; Ciclo Lectivo 2026</p>
+      <p style="margin-top: 0.3rem; font-size: 0.78rem; opacity: 0.8;">Plataforma Institucional Digital de Valoración y Seguimiento Curricular por Indicadores MEP</p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       JAVASCRIPT SYSTEM IMPLEMENTATION
+       ══════════════════════════════════════════════════════════════════════════ -->
+  <script>
+    // ── EMBEDDED MEP MATHEMATICS DIAGNOSTIC SYSTEM DATABASE ────────────────
+    const CURRICULAR_DICTIONARY = {
+      "MAT-TC-7-NUM-H001": { desc: "Potencias de base entera y exponente natural.", detail: "Valora la comprensión del significado del exponente y su aplicación en la base entera." },
+      "MAT-TC-7-NUM-H021": { desc: "Identificar números racionales en diversos contextos.", detail: "Determina si se asocia el cociente de enteros y representaciones fraccionarias equivalentes." },
+      "MAT-TC-7-NUM-H023": { desc: "Representación decimal exacta y periódica de racionales.", detail: "Evalúa la destreza para diferenciar e identificar la estructura periódica en los decimales." },
+      "MAT-TC-7-NUM-H027": { desc: "Suma y resta de números racionales (aritmética y aplicabilidad).", detail: "Mide la precisión procedimental y la resolución en operaciones aditivas directas." },
+      "MAT-TC-7-NUM-H030": { desc: "Multiplicación y división de números racionales.", detail: "Valora el dominio de las leyes de signos y operatoria cruzada con factores racionales." },
+      "MAT-TC-7-NUM-H033": { desc: "Operaciones combinadas con números racionales y enteros.", detail: "Mide el respeto estricto de la jerarquía operacional y simplificación de paréntesis." },
+      "MAT-TC-7-NUM-H036": { desc: "Resolución de problemas cotidianos usando números racionales.", detail: "Evalúa la competencia para modelar y resolver problemas de compras, divisiones y repartos." },
+      
+      "MAT-TC-8-NUM-H001": { desc: "Operaciones y propiedades de números enteros, opuesto y valor absoluto.", detail: "Mide noción de opuesto del opuesto, distancia y valor absoluto en la recta real." },
+      "MAT-TC-8-NUM-H005": { desc: "Identificar y aplicar números primos y compuestos.", detail: "Evalúa la habilidad para clasificar factores y divisores de números enteros positivos." },
+      "MAT-TC-8-NUM-H009": { desc: "Máximo Común Divisor (MCD) y Mínimo Común Múltiplo (MCM).", detail: "Aplica en problemas de repartición simétrica de vajillas, cubiertos u orden de estantes." },
+      "MAT-TC-8-ALG-H001": { desc: "Identificar sucesiones numéricas y determinar su término general.", detail: "Mide la deducción del patrón algebraico lineal (como 3n y n+1) en sucesiones infinitas." },
+      "MAT-TC-8-EST-H001": { desc: "Estadística descriptiva grupal: moda, promedio, máximo y recorrido.", detail: "Evalúa la interpretación de tablas de frecuencias y análisis numérico de datasets térmicos." },
+      
+      "MAT-TC-9-NUM-H021": { desc: "Identificar números irracionales en contextos diversos.", detail: "Mide la noción de números con infinitos decimales no periódicos, raíces no exactas y pi." },
+      "MAT-TC-9-NUM-H026": { desc: "Diferenciar y clasificar números reales (Racionales e Irracionales).", detail: "Mapea la biyección de conjuntos numéricos para resolver pertenencia en el plano real." },
+      "MAT-TC-9-NUM-H033": { desc: "Operaciones combinadas de números reales en LaTeX.", detail: "Valora la destreza aritmética en la resolución con fracciones complejas y signos cruzados." },
+      "MAT-TC-9-ALG-H016": { desc: "Ecuaciones lineales de primer grado.", detail: "Evalúa la resolución de despejes y ecuaciones algebraicas básicas en el conjunto de los racionales." },
+      "MAT-TC-9-ALG-H018": { desc: "Inecuaciones lineales y relaciones de orden.", detail: "Valora la deducción de intervalos factibles a partir de inecuaciones con cotas racionales." },
+
+      "MAT-CD-10-GEO-H001": { desc: "Teorema de Pitágoras y sus aplicaciones en problemas cotidianos.", detail: "Valora la resolución de distancias diagonales, pulgadas de TV, y relaciones en el plano." },
+      "MAT-CD-10-GEO-H005": { desc: "Distancia entre dos puntos en el plano cartesiano.", detail: "Determina la medida de segmentos de polígonos usando la fórmula euclidiana." },
+      "MAT-CD-10-ALG-H005": { desc: "Factorización de expresiones algebraicas y binomios.", detail: "Evalúa diferencia de cuadrados, factor común y productos notables algebraicos." },
+      "MAT-CD-10-ALG-H010": { desc: "Ecuaciones de segundo grado (cuadráticas).", detail: "Aplica en problemas de sumas y productos de edades (Hipólito y Genaro)." },
+      "MAT-CD-10-ALG-H015": { desc: "Ecuación de la recta y función lineal.", detail: "Valora la determinación de valores puntuales a partir de modelos afines." },
+
+      "MAT-CD-11-ALG-H001": { desc: "Concepto de función, dominio, ámbito, preimágenes e imágenes.", detail: "Valora la destreza para asociar correspondencias a partir de gráficos y criterios." },
+      "MAT-CD-11-ALG-H005": { desc: "Función lineal, perpendicularidad y paralelismo.", detail: "Mapea el análisis geométrico de rectas y criterios ortogonales cruzados." },
+      "MAT-CD-11-ALG-H010": { desc: "Función cuadrática y sus elementos analíticos clave.", detail: "Evalúa la concavidad, vértice, imágenes y eje de simetría de parábolas reales." },
+      "MAT-CD-11-ALG-H015": { desc: "Modelos cuadráticos y lineales en problemas reales.", detail: "Aplica en alturas máximas de proyectiles o promociones de venta lineal de camisas." }
+    };
+
+    const QUESTION_BANK = {
+      // ── SEVENTH GRADE ──────────────────────────────────────────────────────
+      "7": [
+        { id: "q1", type: "radio", text: "El resultado de la operación \\(-15 + (-7)\\) corresponde a:", options: ["A) \\(-22\\)", "B) \\(-8\\)", "C) \\(22\\)", "D) \\(8\\)"], answer: "A", indicator: "MAT-TC-7-NUM-H027", complexity: "Baja" },
+        { id: "q2", type: "radio", text: "Al realizar la operación \\(-8 - (-12)\\) se obtiene:", options: ["A) \\(-20\\)", "B) \\(4\\)", "C) \\(-4\\)", "D) \\(20\\)"], answer: "B", indicator: "MAT-TC-7-NUM-H027", complexity: "Baja" },
+        { id: "q3", type: "radio", text: "Al realizar la multiplicación \\(-4 \\times 3\\) se obtiene como resultado:", options: ["A) \\(-12\\)", "B) \\(12\\)", "C) \\(-7\\)", "D) \\(7\\)"], answer: "A", indicator: "MAT-TC-7-NUM-H030", complexity: "Baja" },
+        { id: "q4", type: "radio", text: "Al resolver la expresión \\(-24 \\div (-6)\\) su resultado corresponde a:", options: ["A) \\(-4\\)", "B) \\(4\\)", "C) \\(-18\\)", "D) \\(18\\)"], answer: "B", indicator: "MAT-TC-7-NUM-H030", complexity: "Baja" },
+        { id: "q5", type: "radio", text: "El resultado de la expresión exponencial \\(2^3 \\times 5^0\\) corresponde a:", options: ["A) \\(6\\)", "B) \\(8\\)", "C) \\(10\\)", "D) \\(0\\)"], answer: "B", indicator: "MAT-TC-7-NUM-H001", complexity: "Media" },
+        { id: "q6", type: "radio", text: "Al realizar la operación combinada \\(-3 + 5 \\times (-2)\\) se obtiene:", options: ["A) \\(-4\\)", "B) \\(-13\\)", "C) \\(-16\\)", "D) \\(4\\)"], answer: "B", indicator: "MAT-TC-7-NUM-H033", complexity: "Media" },
+        { id: "q7", type: "radio", text: "Al efectuar la operación combinada \\(18 \\div (-3) - 2\\) obtenemos:", options: ["A) \\(-8\\)", "B) \\(-4\\)", "C) \\(4\\)", "D) \\(8\\)"], answer: "A", indicator: "MAT-TC-7-NUM-H033", complexity: "Media" },
+        { id: "q8", type: "radio", text: "El resultado de la operación combinada \\((-2)^3 - (-5)\\) corresponde a:", options: ["A) \\(-3\\)", "B) \\(-13\\)", "C) \\(13\\)", "D) \\(3\\)"], answer: "A", indicator: "MAT-TC-7-NUM-H033", complexity: "Media" },
+        { id: "q9", type: "radio", text: "Al simplificar la fracción \\(\\dfrac{24}{36}\\) se obtiene la expresión equivalente:", options: ["A) \\(\\dfrac{2}{3}\\)", "B) \\(\\dfrac{3}{4}\\)", "C) \\(\\dfrac{1}{2}\\)", "D) \\(\\dfrac{4}{6}\\)"], answer: "A", indicator: "MAT-TC-7-NUM-H021", complexity: "Baja" },
+        { id: "q10", type: "radio", text: "Francisco compra un par de zapatos en una tienda, que cuestan 6800 colones. Si él paga con un billete de 10000 colones. ¿Cuánto de vuelto recibió?", options: ["A) 3000", "B) 2200", "C) 2800", "D) 3200"], answer: "D", indicator: "MAT-TC-7-NUM-H036", complexity: "Baja" },
+        { id: "q11", type: "radio", text: "El resultado de la operación \\(24 + (-4)\\) corresponde a:", options: ["A) 20", "B) -20", "C) 28", "D) -28"], answer: "A", indicator: "MAT-TC-7-NUM-H027", complexity: "Baja" },
+        { id: "q12", type: "radio", text: "Partiendo de \\(4^\\circ\\) bajo cero, la temperatura subió \\(10^\\circ\\) y luego bajó \\(15^\\circ\\). ¿Cuál es la temperatura final?", options: ["A) \\(1^\\circ\\) bajo cero", "B) \\(9^\\circ\\) bajo cero", "C) \\(5^\\circ\\) sobre cero", "D) \\(10^\\circ\\) bajo cero"], answer: "B", indicator: "MAT-TC-7-NUM-H036", complexity: "Media" },
+        { id: "q13", type: "radio", text: "El resultado de realizar la operación \\( -2(-10 - (-4)) - (-14 - 15) \\) corresponde a:", options: ["A) 1", "B) 17", "C) 13", "D) 41"], answer: "D", indicator: "MAT-TC-7-NUM-H033", complexity: "Alta" },
+        { id: "q14", type: "radio", text: "Si se cumple que \\( 19 - p = 2 \\), entonces el valor de la incógnita \\(p\\) es igual a:", options: ["A) 17", "B) -17", "C) 21", "D) -21"], answer: "A", indicator: "MAT-TC-7-NUM-H036", complexity: "Media" },
+        
+        { id: "q15", type: "text", text: "Carlos compra en la pulpería un kilo de arroz por 612 colones, medio kilo de frijoles por 335 colones y un kilo de pollo por 1050 colones. ¿Cuánto tuvo que pagar Carlos al pulpero?", answer: "1997", indicator: "MAT-TC-7-NUM-H036", complexity: "Baja", isNumeric: true },
+        { id: "q16", type: "text", text: "Si Carlos decide pagar el total de su compra (1997 colones) con un billete de 2000 colones. ¿Cuánto colones de vuelto recibirá?", answer: "3", indicator: "MAT-TC-7-NUM-H036", complexity: "Baja", isNumeric: true },
+        { id: "q17", type: "text", text: "Marcos compra 120 naranjas. Le regala 35 a su hermano, luego le regala 53 a un tío y 27 a un amigo. ¿Cuántas naranjas le quedaron a Marcos?", answer: "5", indicator: "MAT-TC-7-NUM-H036", complexity: "Media", isNumeric: true },
+        { id: "q18", type: "text", text: "La empresa Kölbi vende tarjetas telefónicas a 2500 colones cada una. Si yo le comprara 12 tarjetas, ¿cuántos colones tendría que pagarle en total?", answer: "30000", indicator: "MAT-TC-7-NUM-H036", complexity: "Media", isNumeric: true },
+        { id: "q19", type: "text", text: "Para celebrar la bienvenida a clases compraremos 22 tacos y 22 refrescos. Cada taco cuesta 1000 colones y cada refresco vale 500 colones. ¿Cuánto dinero en colones tenemos que reunir en total?", answer: "33000", indicator: "MAT-TC-7-NUM-H036", complexity: "Alta", isNumeric: true }
+      ],
+      // ── EIGHTH GRADE ───────────────────────────────────────────────────────
+      "8": [
+        { id: "q1", type: "radio", text: "Ana compra tres pares de zapatos cuyos precios son: ¢4550, ¢5250 y ¢9950. Si ella paga con ¢20000. ¿Cuánto le debe devolver el cajero de la tienda?", options: ["A) ¢25", "B) ¢250", "C) ¢2500", "D) ¢2625"], answer: "B", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja" },
+        { id: "q2", type: "radio", text: "Un barco que navegaba rumbo a la Isla del Coco se hundió. La nave quedó a 156 metros bajo el nivel del agua y los rescatistas la suben sólo 87 metros. ¿A cuántos metros del nivel del mar se encuentra la embarcación ahora?", options: ["A) 68 metros bajo el nivel", "B) 87 metros bajo el nivel", "C) 69 metros bajo el nivel", "D) 243 metros sobre el nivel"], answer: "C", indicator: "MAT-TC-8-NUM-H001", complexity: "Media" },
+        { id: "q3", type: "radio", text: "La representación algebraica de una sucesión está dada por \\(n + 1\\). Si se inicia en \\(n = 1\\), entonces, el valor del décimo término corresponde a:", options: ["A) 0", "B) 11", "C) 38", "D) 42"], answer: "B", indicator: "MAT-TC-8-ALG-H001", complexity: "Media" },
+        { id: "q4", type: "radio", text: "El término general de la sucesión aritmética \\(3, 6, 9, 12, \\dots\\) corresponde a la regla algebraica:", options: ["A) \\(n^3\\)", "B) \\(3n\\)", "C) \\(n + 3\\)", "D) \\(3n + 1\\)"], answer: "B", indicator: "MAT-TC-8-ALG-H001", complexity: "Media" },
+        { id: "q5", type: "radio", text: "Al resolver la expresión exponencial \\(2^3 \\times 2^2\\), expresado en una sola potencia equivale a:", options: ["A) \\(2^5\\)", "B) \\(2^6\\)", "C) \\(4^5\\)", "D) \\(4^6\\)"], answer: "A", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja" },
+        { id: "q6", type: "radio", text: "Al simplificar la potencia de potencia \\(\\left(3^2\\right)^3\\), expresado en una única base corresponde a:", options: ["A) \\(3^5\\)", "B) \\(3^6\\)", "C) \\(9^6\\)", "D) \\(9^5\\)"], answer: "B", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja" },
+        { id: "q7", type: "radio", text: "De los siguientes números enteros positivos, ¿cuál de ellos representa un número compuesto?", options: ["A) 13", "B) 17", "C) 25", "D) 19"], answer: "C", indicator: "MAT-TC-8-NUM-H005", complexity: "Baja" },
+        { id: "q8", type: "radio", text: "De los siguientes números enteros, ¿cuál de ellos representa un número que NO es ni primo ni compuesto?", options: ["A) 1", "B) 2", "C) 3", "D) 4"], answer: "A", indicator: "MAT-TC-8-NUM-H005", complexity: "Baja" },
+        { id: "q9", type: "radio", text: "En la ecuación exponencial \\(5^x = 125\\), el valor del exponente real \\(x\\) debe ser:", options: ["A) 2", "B) 3", "C) 4", "D) 5"], answer: "B", indicator: "MAT-TC-8-NUM-H001", complexity: "Media" },
+        { id: "q10", type: "radio", text: "Para que una potencia con base diferente de cero nos dé como resultado uno, se tiene que cumplir que:", options: ["A) El exponente sea 0", "B) El exponente sea 1", "C) El exponente sea 2", "D) El exponente sea diferente de cero"], answer: "A", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja" },
+        { id: "q11", type: "radio", text: "La siguiente tabla representa la cantidad de hijos por familia en 24 hogares (1 hijo: 10, 2 hijos: 8, 3 hijos: 2, 4 hijos: 4). De acuerdo a la tabla, ¿cuántas familias tienen 2 hijos?", options: ["A) 10", "B) 2", "C) 8", "D) 4"], answer: "C", indicator: "MAT-TC-8-EST-H001", complexity: "Baja" },
+        { id: "q12", type: "radio", text: "Considere el conjunto de datos ordenados: \\(12, 13, 13, 13, 14, 15, 15, 18, 19\\). La moda de este conjunto corresponde a:", options: ["A) 18", "B) 13", "C) 14", "D) 19"], answer: "B", indicator: "MAT-TC-8-EST-H001", complexity: "Baja" },
+        { id: "q13", type: "radio", text: "El promedio o media aritmética del conjunto de datos \\(12, 13, 13, 13, 14, 15, 15, 18, 19\\) corresponde a:", options: ["A) 13", "B) 14.67", "C) 15", "D) 14"], answer: "B", indicator: "MAT-TC-8-EST-H001", complexity: "Media" },
+        
+        { id: "q14", type: "text", text: "Determine el opuesto del opuesto de \\(-5\\):", answer: "-5", indicator: "MAT-TC-8-NUM-H001", complexity: "Media" },
+        { id: "q15", type: "text", text: "Determine el valor absoluto del número entero \\(-18\\):", answer: "18", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja", isNumeric: true },
+        { id: "q16", type: "text", text: "Si una persona camina \\(300\\text{ m}\\) al Norte, su dirección totalmente opuesta (opuesto) es \\(300\\text{ m}\\) al:", answer: "sur", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja" },
+        { id: "q17", type: "text", text: "Carmen compra en la tienda un par de zapatos que le cuestan 15200 colones. Si paga con un billete de 16500 colones, ¿qué vuelto recibió?", answer: "1300", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja", isNumeric: true },
+        { id: "q18", type: "text", text: "Determine el opuesto de la operación del número entero \\(+10\\):", answer: "-10", indicator: "MAT-TC-8-NUM-H001", complexity: "Baja" },
+        { id: "q19", type: "text", text: "Determine el opuesto del opuesto del número entero positivo \\(15\\):", answer: "15", indicator: "MAT-TC-8-NUM-H001", complexity: "Media", isNumeric: true },
+        { id: "q20", type: "text", text: "El opuesto del opuesto de \\(-2\\) es igual a:", answer: "-2", indicator: "MAT-TC-8-NUM-H001", complexity: "Media" },
+        
+        { id: "q21", type: "text", text: "Agustín ordena todos sus libros en 20 estantes iguales, colocando 35 libros en cada uno. Si luego se da cuenta de que en cada estante puede colocar 50 libros, ¿cuántos estantes ocuparía?", answer: "14", indicator: "MAT-TC-8-NUM-H009", complexity: "Media", isNumeric: true },
+        { id: "q22", type: "text", text: "En un establecimiento hay que repartir en grupos iguales: 30 cajas de vajillas, 18 estuches de cubiertos y 54 manteles. Cada grupo debe tener el máximo número de cada producto sin que sobre nada. ¿Cuántos grupos se pueden formar?", answer: "6", indicator: "MAT-TC-8-NUM-H009", complexity: "Alta", isNumeric: true },
+        { id: "q23", type: "text", text: "Las temperaturas registradas durante una semana en una provincia son: \\(13^\\circ, 17^\\circ, 20^\\circ, 20^\\circ, 22^\\circ, 24^\\circ, 27^\\circ, 20^\\circ\\). Determine la moda (Mo) de este conjunto:", answer: "20", indicator: "MAT-TC-8-EST-H001", complexity: "Media", isNumeric: true },
+        { id: "q24", type: "text", text: "Utilizando las temperaturas anteriores (\\(13^\\circ\\) a \\(27^\\circ\\)), determine la temperatura máxima (Max):", answer: "27", indicator: "MAT-TC-8-EST-H001", complexity: "Baja", isNumeric: true },
+        { id: "q25", type: "text", text: "Utilizando las temperaturas anteriores, determine el recorrido (Rec = Max - Min):", answer: "14", indicator: "MAT-TC-8-EST-H001", complexity: "Media", isNumeric: true },
+        { id: "q26", type: "text", text: "Utilizando las temperaturas anteriores, determine el valor de la media aritmética o promedio (Prom, escriba con 3 decimales):", answer: "20.375", indicator: "MAT-TC-8-EST-H001", complexity: "Alta" }
+      ],
+      // ── NINTH GRADE ────────────────────────────────────────────────────────
+      "9": [
+        { id: "q1", type: "radio", text: "El resultado de realizar la operación con racionales \\(\\left(-\\dfrac{3}{4}\\right) \\times (-8) \\div \\dfrac{1}{4}\\) corresponde a:", options: ["A) \\(6\\)", "B) \\(\\dfrac{3}{5}\\)", "C) \\(\\dfrac{7}{12}\\)", "D) \\(24\\)"], answer: "D", indicator: "MAT-TC-9-NUM-H033", complexity: "Media" },
+        { id: "q2", type: "radio", text: "Considere las siguientes proposiciones relativas al conjunto numérico real:<br>I. \\(\\sqrt{2}\\) representa un número racional.<br>II. \\(\\sqrt{4}\\) representa un número racional.<br>III. \\(\\pi\\) representa un número racional.<br>IV. \\(\\sqrt{7}\\) representa un número racional.<br>¿Cuál de ellas es <strong>VERDADERA</strong>?", options: ["A) Solo la I", "B) Solo la II", "C) Solo la III", "D) Solo la IV"], answer: "B", indicator: "MAT-TC-9-NUM-H026", complexity: "Media" },
+        { id: "q3", type: "radio", text: "Analice las siguientes proposiciones:<br>I. \\(0{,}25 = \\dfrac{1}{4}\\) representa un número racional.<br>II. \\(-3\\) pertenece al conjunto de los números racionales.<br>¿Cuáles de ellas son <strong>VERDADERAS</strong>?", options: ["A) Ambas", "B) Ninguna", "C) Solo la I", "D) Solo la II"], answer: "A", indicator: "MAT-TC-9-NUM-H026", complexity: "Baja" },
+        { id: "q4", type: "radio", text: "Si se cumple la relación de orden real \\(-\\dfrac{1}{10} < x < \\dfrac{1}{2}\\), entonces un posible valor entero para la variable \\(x\\) corresponde a:", options: ["A) \\(-1\\)", "B) \\(0\\)", "C) \\(1\\)", "D) \\(2\\)"], answer: "B", indicator: "MAT-TC-9-NUM-H026", complexity: "Media" },
+        { id: "q5", type: "radio", text: "En la desigualdad real \\(x < \\dfrac{2}{3} \\times 3\\), un posible valor natural de \\(x\\) que hace verdadera la expresión corresponde a:", options: ["A) \\(1\\)", "B) \\(2\\)", "C) \\(3\\)", "D) \\(4\\)"], answer: "A", indicator: "MAT-TC-9-NUM-H026", complexity: "Media" },
+        { id: "q6", type: "radio", text: "Considere las siguientes proposiciones de clasificación numéricas:<br>I. \\(\\sqrt{9}\\) representa un número racional.<br>II. \\(\\sqrt{5}\\) representa un número racional.<br>De ellas, ¿cuáles son <strong>VERDADERAS</strong>?", options: ["A) Solo la II", "B) Ninguna", "C) Solo la I", "D) Ambas"], answer: "C", indicator: "MAT-TC-9-NUM-H026", complexity: "Media" },
+        { id: "q7", type: "radio", text: "Un número racional está representado por el siguiente término:", options: ["A) \\(\\sqrt{3}\\)", "B) \\(\\dfrac{4}{9}\\)", "C) \\(\\pi\\)", "D) \\(\\sqrt{7}\\)"], answer: "B", indicator: "MAT-TC-9-NUM-H021", complexity: "Baja" },
+        { id: "q8", type: "radio", text: "El símbolo universal del conjunto de los números racionales corresponde a:", options: ["A) \\(\\mathbb{Q}\\)", "B) \\(\\mathbb{N}\\)", "C) \\(\\mathbb{Z}\\)", "D) \\(\\mathbb{R}\\)"], answer: "A", indicator: "MAT-TC-9-NUM-H021", complexity: "Baja" },
+        { id: "q9", type: "radio", text: "Al efectuar la operación aritmética \\(\\left(\\dfrac{3}{4} - \\dfrac{1}{2}\\right) \\div \\dfrac{1}{8}\\) se obtiene como resultado:", options: ["A) \\(\\dfrac{1}{4}\\)", "B) \\(2\\)", "C) \\(4\\)", "D) \\(8\\)"], answer: "B", indicator: "MAT-TC-9-NUM-H033", complexity: "Media" },
+        { id: "q10", type: "radio", text: "Un número racional posee la siguiente característica fundamental en su expansión decimal:", options: ["A) Sus dígitos son siempre naturales", "B) Es infinita periódica", "C) Es infinita no periódica", "D) No posee expansión decimal"], answer: "B", indicator: "MAT-TC-9-NUM-H023", complexity: "Baja" },
+        { id: "q11", type: "radio", text: "El número racional decimal \\(-0{,}75\\) pertenece al conjunto de los números:", options: ["A) Naturales", "B) Irracionales", "C) Enteros", "D) Racionales"], answer: "D", indicator: "MAT-TC-9-NUM-H021", complexity: "Baja" },
+        
+        { id: "q12", type: "text", text: "Determine la solución de la operación combinada: \\(\\dfrac{1}{2} + \\dfrac{1}{3} \\cdot \\left(\\dfrac{3}{4} - \\dfrac{1}{6}\\right) = \\)", answer: "25/36", indicator: "MAT-TC-9-NUM-H033", complexity: "Media" },
+        { id: "q13", type: "text", text: "Determine la solución de la operación combinada: \\(2\\dfrac{1}{3} - \\left(\\dfrac{1}{2} + \\dfrac{1}{4}\\right) \\cdot 4 = \\)", answer: "-2/3", indicator: "MAT-TC-9-NUM-H033", complexity: "Alta" },
+        { id: "q14", type: "text", text: "Determine la solución de la operación combinada: \\(\\left(-\\dfrac{3}{4}\\right) \\div \\dfrac{1}{2} + \\dfrac{2}{3} = \\)", answer: "-5/6", indicator: "MAT-TC-9-NUM-H033", complexity: "Media" },
+        { id: "q15", type: "text", text: "Determine la solución de la operación combinada: \\(2\\dfrac{5}{6} - 1\\dfrac{1}{4} + \\dfrac{1}{3} = \\)", answer: "23/12", indicator: "MAT-TC-9-NUM-H033", complexity: "Alta" },
+        { id: "q16", type: "text", text: "Determine la solución de la operación combinada: \\(\\left(\\dfrac{1}{2} + \\dfrac{2}{3}\\right) \\cdot \\left(\\dfrac{3}{4} - \\dfrac{1}{3}\\right) = \\)", answer: "35/72", indicator: "MAT-TC-9-NUM-H033", complexity: "Alta" },
+        
+        { id: "q17", type: "text", text: "Resuelva paso a paso y anote el resultado simplificado de la operación combinada con radicales:<br> \\(\\dfrac{2}{4} \\cdot \\dfrac{3}{9} + 4 - \\sqrt{4}\\cdot(2+1) - 8 = \\)", answer: "-59/6", indicator: "MAT-TC-9-NUM-H033", complexity: "Alta", hasProcedure: true },
+        { id: "q18", type: "text", text: "Resuelva paso a paso y anote el resultado simplificado de la operación combinada con llaves y corchetes:<br> \\(-\\dfrac{1}{3} - \\dfrac{2}{5} - \\left\\{2 - \\left[-\\dfrac{1}{3} - (-2)\\right]\\right\\} + \\left[1 - \\dfrac{1}{2}\\right] = \\)", answer: "-17/30", indicator: "MAT-TC-9-NUM-H033", complexity: "Alta", hasProcedure: true }
+      ],
+      // ── TENTH GRADE ────────────────────────────────────────────────────────
+      "10": [
+        { id: "q1", type: "radio", text: "Un número irracional en su forma exacta corresponde al término:", options: ["A) \\(\\sqrt{2}\\)", "B) \\(\\dfrac{3}{5}\\)", "C) \\(0{,}25\\)", "D) \\(-4\\)"], answer: "A", indicator: "MAT-CD-10-ALG-H001", complexity: "Baja" },
+        { id: "q2", type: "radio", text: "De acuerdo a las aproximaciones reales, ¿cuál de las siguientes expresiones es la correcta?", options: ["A) \\(\\sqrt{5} > 2.5\\)", "B) \\(\\pi < 3.14\\)", "C) \\(\\sqrt{2} \\approx 1.414\\)", "D) \\(e \\approx 2.718\\)"], answer: "C", indicator: "MAT-CD-10-ALG-H001", complexity: "Media" },
+        { id: "q3", type: "radio", text: "De acuerdo con los datos de un triángulo rectángulo de catetos \\(3\\text{ cm}\\) y \\(4\\text{ cm}\\), el valor de la hipotenusa \\(x\\) es:", options: ["A) \\(5\\text{ cm}\\)", "B) \\(7\\text{ cm}\\)", "C) \\(6\\text{ cm}\\)", "D) \\(25\\text{ cm}\\)"], answer: "A", indicator: "MAT-CD-10-GEO-H001", complexity: "Baja" },
+        { id: "q4", type: "radio", text: "Si la medida de la diagonal de un cuadrado corresponde a \\(6\\sqrt{2}\\), entonces, el perímetro de dicho cuadrado es igual a:", options: ["A) 24", "B) 12", "C) 36", "D) 48"], answer: "A", indicator: "MAT-CD-10-GEO-H001", complexity: "Media" },
+        { id: "q5", type: "radio", text: "Al factorizar el binomio por diferencia de cuadrados \\(x^2 - 9\\), uno de los factores obtenidos corresponde a:", options: ["A) \\(x - 3\\)", "B) \\(x - 9\\)", "C) \\(x + 9\\)", "D) \\(x^2 + 3\\)"], answer: "A", indicator: "MAT-CD-10-ALG-H005", complexity: "Baja" },
+        { id: "q6", type: "radio", text: "Si la hipotenusa en un triángulo rectángulo isósceles mide \\(18\\text{ cm}\\); entonces, la medida de los catetos iguales corresponde a:", options: ["A) \\(2\\text{ cm}\\)", "B) \\(9\\sqrt{2}\\text{ cm}\\)", "C) \\(9\\text{ cm}\\)", "D) \\(18\\sqrt{2}\\text{ cm}\\)"], answer: "B", indicator: "MAT-CD-10-GEO-H001", complexity: "Alta" },
+        { id: "q7", type: "radio", text: "En un triángulo rectángulo, la hipotenusa mide \\(41\\text{ cm}\\) y uno de sus catetos mide \\(9\\text{ cm}\\); entonces la medida del otro cateto corresponde a:", options: ["A) 40", "B) 42", "C) 1600", "D) 1762"], answer: "A", indicator: "MAT-CD-10-GEO-H001", complexity: "Media" },
+        { id: "q8", type: "radio", text: "De acuerdo con el esquema adjunto de coordenadas de un perro y la base de un árbol de altura 5m, si la distancia diagonal (hipotenusa) es 13m, ¿a qué distancia de la base del árbol está el perro?", options: ["A) 13m", "B) 12m", "C) 5m", "D) 8m"], answer: "B", indicator: "MAT-CD-10-GEO-H001", complexity: "Media" },
+        { id: "q9", type: "radio", text: "Según la ecuación lineal de la recta \\(y = 2x - 3\\), cuando la variable independiente toma el valor \\(x = 4\\), el valor obtenido de \\(y\\) es:", options: ["A) 3", "B) 5", "C) 2", "D) -3"], answer: "B", indicator: "MAT-CD-10-ALG-H015", complexity: "Baja" },
+        { id: "q10", type: "radio", text: "La ecuación cuadrática \\(x^2 - 6x + 9 = 0\\) tiene como único punto de intersección o solución real a:", options: ["A) 4", "B) 3", "C) -4", "D) 1"], answer: "B", indicator: "MAT-CD-10-ALG-H010", complexity: "Media" },
+        { id: "q11", type: "radio", text: "La expresión del binomio al cuadrado \\((x+3)^2\\), desarrollada en su forma correcta trinomial corresponde a:", options: ["A) \\(x^2 + 9\\)", "B) \\(x^2 + 6x + 9\\)", "C) \\(x^2 + 3x + 9\\)", "D) \\(x^2 + 6x + 6\\)"], answer: "B", indicator: "MAT-CD-10-ALG-H005", complexity: "Media" },
+        { id: "q12", type: "radio", text: "Al factorizar por factor común la expresión \\(5x^2 - 10x\\) se obtiene el criterio:", options: ["A) \\(5x(x - 2)\\)", "B) \\(5(x^2 - 2)\\)", "C) \\(x(5x - 10)\\)", "D) \\(5x(x - 10)\\)"], answer: "A", indicator: "MAT-CD-10-ALG-H005", complexity: "Baja" },
+        
+        { id: "q13", type: "text", text: "Las pulgadas de un televisor corresponden a la medida de la diagonal de la pantalla. ¿De cuántas pulgadas es un televisor si el largo de la pantalla es de 15 pulgadas y el ancho es de 8 pulgadas?", answer: "17", indicator: "MAT-CD-10-GEO-H001", complexity: "Media", isNumeric: true },
+        { id: "q14", type: "text", text: "Hipólito y Genaro a su corta edad son grandes amigos. La suma de sus edades es de 13 años y su producto es de 40. ¿Qué edades tienen? Escríbalas en orden ascendente separadas por coma.", answer: "5,8", indicator: "MAT-CD-10-ALG-H010", complexity: "Alta" },
+        { id: "q15", type: "text", text: "Con base en los datos del faro vertical de 12 metros que proyecta una sombra en el suelo de 5 metros, ¿cuál será la distancia en metros entre la cúspide del faro y la sombra en el suelo?", answer: "13", indicator: "MAT-CD-10-GEO-H001", complexity: "Media", isNumeric: true },
+        { id: "q16", type: "text", text: "Encuentre la medida del segmento AB en el plano coordenado utilizando la fórmula de distancia entre dos puntos, dados A(0,0) y B(3,4):", answer: "5", indicator: "MAT-CD-10-GEO-H005", complexity: "Alta", isNumeric: true }
+      ],
+      // ── ELEVENTH GRADE ─────────────────────────────────────────────────────
+      "11": [
+        { id: "q1", type: "radio", text: "Sea \\(f\\) una función de dominio finito, donde \\(G_f = \\{(0, 1), (1, 3), (2, 5)\\} \\) representa su gráfico. Entonces, corresponde a una proposición <strong>VERDADERA</strong> que:", options: ["A) El codominio es igual al ámbito", "B) El dominio es \\(A = \\{ 0, 1, 2\\}\\)", "C) La preimagen de 2 es 5", "D) La imagen de 1 es 5"], answer: "B", indicator: "MAT-CD-11-ALG-H001", complexity: "Baja" },
+        { id: "q2", type: "radio", text: "Sea la función real \\(f(x) = 2x - 3\\), un posible par ordenado \\((x, y)\\) que pertenece al gráfico de la función corresponde a:", options: ["A) \\((-3, 1)\\)", "B) \\((7, -6)\\)", "C) \\((11, 19)\\)", "D) \\((11, 0)\\)"], answer: "C", indicator: "MAT-CD-11-ALG-H001", complexity: "Media" },
+        { id: "q3", type: "radio", text: "De los siguientes conjuntos de pares ordenados, ¿cuál representa el gráfico de una relación que SÍ corresponde a una función?", options: ["A) \\(\\{(1,2), (1,3), (2,4)\\}\\)", "B) \\(\\{(2,3), (3,4), (4,5)\\}\\)", "C) \\(\\{(3,1), (3,2), (3,3)\\}\\)", "D) \\(\\{(0,2), (0,4), (1,5)\\}\\)"], answer: "B", indicator: "MAT-CD-11-ALG-H001", complexity: "Media" },
+        { id: "q4", type: "radio", text: "En la función de la recta real lineal \\(y = 3x + 1\\), la pendiente \\(m\\) y la ordenada al origen \\(b\\) corresponden respectivamente a:", options: ["A) \\(m=3, b=1\\)", "B) \\(m=1, b=3\\)", "C) \\(m=-3, b=1\\)", "D) \\(m=3, b=-1\\)"], answer: "A", indicator: "MAT-CD-11-ALG-H005", complexity: "Baja" },
+        { id: "q5", type: "radio", text: "El costo en dólares \\(C\\) por producir \\(x\\) artículos de una línea de productos está modelado por \\(C = -4x + 850\\). Si se han producido 190 unidades de dicho producto, ¿cuál es el costo en dólares de tal producción?", options: ["A) 90", "B) 1610", "C) 850", "D) 760"], answer: "A", indicator: "MAT-CD-11-ALG-H015", complexity: "Media" },
+        { id: "q6", type: "radio", text: "La ecuación de la recta que contiene el punto \\((-3, 0)\\) y es perpendicular a la recta dada por \\(x - 2y = 6\\) corresponde a:", options: ["A) \\(y = -2x - 6\\)", "B) \\(y = 2x + 6\\)", "C) \\(y = -\\dfrac{1}{2}x - \\dfrac{3}{2}\\)", "D) \\(y = \\dfrac{1}{2}x + \\dfrac{3}{2}\\)"], answer: "A", indicator: "MAT-CD-11-ALG-H005", complexity: "Alta" },
+        { id: "q7", type: "radio", text: "Considere las proposiciones sobre la función real \\(f(x) = x^2 + 1\\):<br>I. El ámbito de la función es \\([1, +\\infty[\\).<br>II. El eje de simetría de la gráfica de \\(f\\) está dado por \\(x = 1\\).<br>De ellas, ¿cuáles representan proposiciones verdaderas?", options: ["A) Ambas", "B) Ninguna", "C) Solo la I", "D) Solo la II"], answer: "C", indicator: "MAT-CD-11-ALG-H010", complexity: "Alta" },
+        { id: "q8", type: "radio", text: "Sea la función cuadrática \\(f(x) = -2x^2 - 4x - 5\\). ¿Cuál es la imagen real del número entero \\(-3\\) en esta función?", options: ["A) -11", "B) -35", "C) 25", "D) -5"], answer: "A", indicator: "MAT-CD-11-ALG-H001", complexity: "Media" },
+        { id: "q9", type: "radio", text: "El eje de simetría de la gráfica de la función cuadrática \\(f(x) = -3x^2 - 2x - 1\\) corresponde a:", options: ["A) \\(x = -\\dfrac{1}{3}\\)", "B) \\(x = -\\dfrac{2}{3}\\)", "C) \\(x = \\dfrac{1}{3}\\)", "D) \\(x = -2\\)"], answer: "A", indicator: "MAT-CD-11-ALG-H010", complexity: "Alta" },
+        { id: "q10", type: "radio", text: "Si \\(f\\) es una función dada por el criterio cuadrático \\(f(x) = 3x - x^2 + 10\\), entonces, para la concavidad de la parábola se cumple que:", options: ["A) Es cóncava hacia abajo", "B) Es cóncava hacia arriba", "C) Representa una línea recta", "D) No posee concavidad definida"], answer: "A", indicator: "MAT-CD-11-ALG-H010", complexity: "Baja" },
+        
+        { id: "q11", type: "text", text: "Una tienda de camisas establece una promoción lineal: vende 2 camisas por 6000 colones y 5 por 12000 colones. Escriba el criterio de la función lineal del precio y en función de las camisas x (use formato: y = mx + b):", answer: "y=2000x+2000", indicator: "MAT-CD-11-ALG-H015", complexity: "Alta" },
+        { id: "q12", type: "text", text: "Usando el modelo anterior lineal (y = 2000x + 2000), determine cuál es el precio en colones que se debe pagar por 10 camisas:", answer: "22000", indicator: "MAT-CD-11-ALG-H015", complexity: "Media", isNumeric: true },
+        { id: "q13", type: "text", text: "Usando el modelo anterior lineal, ¿cuántas camisas compró un cliente que pagó un total de 32000 colones?", answer: "15", indicator: "MAT-CD-11-ALG-H015", complexity: "Media", isNumeric: true },
+        { id: "q14", type: "text", text: "Se lanza una pelota desde el suelo hacia arriba. Su altura \\(h\\) en metros en función del tiempo \\(t\\) en segundos está dada por \\(h(t) = -5t^2 + 20t\\). Determine el valor de la altura máxima (en metros) alcanzada por la pelota:", answer: "20", indicator: "MAT-CD-11-ALG-H015", complexity: "Alta", isNumeric: true }
+      ]
+    };
+
+    // ── APPLICATION STATE MANAGEMENT ───────────────────────────────────────
+    class AppController {
+      constructor() {
+        this.activePage = 'portal';
+        this.selectedGrade = null;
+        this.studentInfo = {};
+        this.records = this.loadRecords();
+        this.chartInstances = {};
+        this.sheetsUrl = localStorage.getItem('mep_sheets_url') || null;
+
+        this.initDOM();
+        this.initFromUrlParams();
+      }
+
+      initDOM() {
+        // Grade selectors listeners
+        document.querySelectorAll('#gradeCardSelector .grade-card').forEach(card => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('#gradeCardSelector .grade-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            this.selectedGrade = card.getAttribute('data-grade');
+          });
+        });
+
+        // Set date inputs to today by default
+        document.getElementById('progressBarGlobal').style.width = '0%';
+      }
+
+      loadRecords() {
+        try {
+          const raw = localStorage.getItem('mep_diagnostic_records');
+          return raw ? JSON.parse(raw) : [];
+        } catch(e) {
+          console.error("Error loading localStorage records", e);
+          return [];
+        }
+      }
+
+      saveRecord(record) {
+        this.records.push(record);
+        try {
+          localStorage.setItem('mep_diagnostic_records', JSON.stringify(this.records));
+        } catch(e) {
+          console.error("Error saving record to localStorage", e);
+        }
+      }
+
+      showPage(pageId) {
+        document.querySelectorAll('.page-container').forEach(p => p.classList.add('hidden'));
+        const activePageEl = document.getElementById(`page-${pageId}`);
+        if(activePageEl) activePageEl.classList.remove('hidden');
+        this.activePage = pageId;
+
+        // Reset scroll position
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.updateProgressSlider();
+      }
+
+      updateProgressSlider() {
+        const pct = this.activePage === 'portal' ? 20 : 
+                    this.activePage === 'test' ? 60 : 
+                    this.activePage === 'result' ? 90 : 100;
+        document.getElementById('progressBarGlobal').style.width = pct + '%';
+      }
+
+      // ── RESOLUTION & TEST INITIATION ─────────────────────────────────────
+      startDiagnostic(event) {
+        event.preventDefault();
+        
+        if(!this.selectedGrade) {
+          alert("⚠️ Por favor, seleccione su Nivel Académico antes de comenzar.");
+          return;
+        }
+
+        // Capture student details
+        this.studentInfo = {
+          nombre: document.getElementById('p_nombre').value.trim(),
+          apellido1: document.getElementById('p_apellido1').value.trim(),
+          apellido2: document.getElementById('p_apellido2').value.trim(),
+          seccion: document.getElementById('p_seccion').value.trim(),
+          institucion: document.getElementById('p_institucion').value.trim(),
+          emailDestinatario: document.getElementById('p_email_dest').value.trim(),
+          fecha: new Date().toLocaleDateString('es-CR')
+        };
+
+        // Initialize UI values in the resolver
+        const fullName = `${this.studentInfo.nombre} ${this.studentInfo.apellido1} ${this.studentInfo.apellido2}`;
+        document.getElementById('ts_studentName').textContent = fullName;
+        document.getElementById('ts_gradeLabel').textContent = `${this.selectedGrade}° Año`;
+        document.getElementById('ts_sectionLabel').textContent = this.studentInfo.seccion;
+
+        // Build the dynamic questionnaire
+        this.buildQuestionnaire(this.selectedGrade);
+
+        // Transition screen
+        this.showPage('test');
+      }
+
+      buildQuestionnaire(grade) {
+        const questions = QUESTION_BANK[grade];
+        const wrapper = document.getElementById('dynamicQuestionsWrapper');
+        wrapper.innerHTML = ''; // reset
+
+        if(!questions || questions.length === 0) {
+          wrapper.innerHTML = `<p class="text-center" style="color: var(--danger); font-weight: bold;">Error al cargar el banco de preguntas.</p>`;
+          return;
+        }
+
+        // Part segmentation values
+        let currentPart = 0; // 1 = Selección, 2 = Complete/Respuesta corta, 3 = Desarrollo
+        
+        questions.forEach((q, idx) => {
+          let part = 1;
+          if (q.type === 'text') {
+            part = q.hasProcedure ? 3 : 2;
+          }
+
+          // Append section part separators dynamically
+          if(part !== currentPart) {
+            currentPart = part;
+            const partHeader = document.createElement('div');
+            partHeader.className = 'test-part-header';
+            
+            let partTitle = '';
+            let partBadge = '';
+            if(part === 1) {
+              partTitle = '🔢 Parte I · Ítems de Selección Única';
+              partBadge = 'Valor: 1 pto c/u';
+            } else if(part === 2) {
+              partTitle = '✏️ Parte II · Ítems de Respuesta Corta o Complete';
+              partBadge = 'Valor: 5 ptos c/u';
+            } else {
+              partTitle = '🧮 Parte III · Ejercicios de Desarrollo y Aplicación de Procedimientos';
+              partBadge = 'Valor: 10 ptos c/u';
+            }
+
+            partHeader.innerHTML = `<span>${partTitle}</span> <span class="test-part-badge">${partBadge}</span>`;
+            wrapper.appendChild(partHeader);
+          }
+
+          // Build question card
+          const card = document.createElement('div');
+          card.className = 'question-card';
+          card.id = `qcard_${q.id}`;
+
+          const header = document.createElement('div');
+          header.className = 'question-header';
+          header.innerHTML = `<span class="question-num">${idx + 1}</span> <div class="question-text">${q.text}</div>`;
+          card.appendChild(header);
+
+          // Add metadata pill
+          const metaPill = document.createElement('div');
+          metaPill.style = "font-size: 0.72rem; color: #a0aec0; margin-bottom: 0.8rem; font-weight: 500;";
+          metaPill.textContent = `MEP Indicador: ${q.indicator} | Complejidad: ${q.complexity}`;
+          card.appendChild(metaPill);
+
+          // Form body based on type
+          if(q.type === 'radio') {
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+            
+            q.options.forEach((opt, optIdx) => {
+              const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+              const optId = `${q.id}_opt_${letter}`;
+              const label = document.createElement('label');
+              label.className = 'radio-option';
+              label.id = `label_${optId}`;
+              label.innerHTML = `<input type="radio" name="input_${q.id}" value="${letter}" id="${optId}" required onchange="app.handleRadioSelect('${q.id}', '${optId}')"> <label for="${optId}">${opt}</label>`;
+              grid.appendChild(label);
+            });
+            card.appendChild(grid);
+          } else {
+            // Text or numeric input
+            const inputWrapper = document.createElement('div');
+            inputWrapper.className = 'numeric-input-wrapper';
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'numeric-input';
+            input.placeholder = 'Respuesta final...';
+            input.name = `input_${q.id}`;
+            input.id = `input_${q.id}`;
+            input.required = true;
+            input.oninput = () => this.updateTestProgress();
+            
+            inputWrapper.appendChild(input);
+            
+            const help = document.createElement('span');
+            help.className = 'numeric-help-text';
+            help.textContent = q.hasProcedure ? 'Escriba su respuesta numérica o algebraica final simplificada.' : 'Escriba únicamente el valor exacto (número, fracción o palabra).';
+            inputWrapper.appendChild(help);
+            
+            card.appendChild(inputWrapper);
+
+            // If it is a development item, add procedimental textarea
+            if(q.hasProcedure) {
+              const textWrapper = document.createElement('div');
+              textWrapper.className = 'dev-textarea-wrapper';
+              
+              const labelText = document.createElement('label');
+              labelText.style = "font-weight: 600; font-size: 0.82rem; color: #718096; margin-bottom: 0.4rem; display: block;";
+              labelText.textContent = '📝 Justificación o Procedimiento completo (muestre sus pasos de cálculo):';
+              textWrapper.appendChild(labelText);
+
+              const textarea = document.createElement('textarea');
+              textarea.className = 'dev-textarea';
+              textarea.placeholder = "Paso 1:...\nPaso 2:...\nPaso 3:...";
+              textarea.name = `proc_${q.id}`;
+              textarea.id = `proc_${q.id}`;
+              
+              textWrapper.appendChild(textarea);
+              card.appendChild(textWrapper);
+            }
+          }
+
+          wrapper.appendChild(card);
+        });
+
+        // Trigger MathJax typeset
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise();
+        }
+
+        // Initialize progress counters
+        this.updateTestProgress();
+      }
+
+      handleRadioSelect(qid, optId) {
+        // Reset selected styles in same card
+        document.querySelectorAll(`[id^="label_${qid}_opt_"]`).forEach(el => el.classList.remove('selected'));
+        // Highlight active one
+        const activeLabel = document.getElementById(`label_${optId}`);
+        if(activeLabel) activeLabel.classList.add('selected');
+        
+        this.updateTestProgress();
+      }
+
+      updateTestProgress() {
+        const questions = QUESTION_BANK[this.selectedGrade];
+        if(!questions) return;
+        
+        let answered = 0;
+        questions.forEach(q => {
+          if(q.type === 'radio') {
+            const check = document.querySelector(`input[name="input_${q.id}"]:checked`);
+            if(check) answered++;
+          } else {
+            const input = document.getElementById(`input_${q.id}`);
+            if(input && input.value.trim() !== '') answered++;
+          }
+        });
+
+        const total = questions.length;
+        const pct = total > 0 ? (answered / total) * 100 : 0;
+
+        document.getElementById('ts_progressFill').style.width = pct + '%';
+        document.getElementById('ts_progressText').textContent = `${answered} / ${total}`;
+      }
+
+      // ── EVALUATION & AUTO-GRADING ENGINE ────────────────────────────────
+      submitDiagnostic(event) {
+        event.preventDefault();
+
+        const questions = QUESTION_BANK[this.selectedGrade];
+        if(!questions) return;
+
+        // Confirm submission
+        if(!confirm("¿Está seguro de que desea finalizar la prueba y enviar sus respuestas?")) {
+          return;
+        }
+
+        let totalScore = 0;
+        let earnedScore = 0;
+        const studentAnswers = {};
+        const indicatorsPerformance = {}; // aggregates score by indicator code
+
+        questions.forEach(q => {
+          let scoreValue = 0;
+          let isCorrect = false;
+          let studentVal = '';
+          
+          if(q.type === 'radio') {
+            scoreValue = 1; // 1 pto
+            const check = document.querySelector(`input[name="input_${q.id}"]:checked`);
+            studentVal = check ? check.value : '';
+            isCorrect = (studentVal === q.answer);
+          } else {
+            scoreValue = q.hasProcedure ? 10 : 5; // 10 ptos if development, 5 ptos if complete
+            const input = document.getElementById(`input_${q.id}`);
+            studentVal = input ? input.value : '';
+            isCorrect = this.evaluateShortAnswer(studentVal, q.answer);
+          }
+
+          totalScore += scoreValue;
+          if(isCorrect) {
+            earnedScore += scoreValue;
+          }
+
+          studentAnswers[q.id] = {
+            questionText: q.text,
+            studentAnswer: studentVal,
+            correctAnswer: q.answer,
+            scoreValue: scoreValue,
+            isCorrect: isCorrect,
+            indicator: q.indicator,
+            procedure: q.hasProcedure ? (document.getElementById(`proc_${q.id}`) ? document.getElementById(`proc_${q.id}`).value.trim() : '') : ''
+          };
+
+          // Group by indicator to calculate curriculum mastery
+          if(!indicatorsPerformance[q.indicator]) {
+            indicatorsPerformance[q.indicator] = { earned: 0, total: 0 };
+          }
+          indicatorsPerformance[q.indicator].total += scoreValue;
+          if(isCorrect) {
+            indicatorsPerformance[q.indicator].earned += scoreValue;
+          }
+        });
+
+        // Compute final grades
+        const finalGrade = Math.round((earnedScore / totalScore) * 100);
+        
+        // Define educational feedback ranges
+        let performanceLevel = 'Insuficiente';
+        let feedbackColor = 'var(--danger)';
+        let feedbackBg = 'hsla(354, 70%, 54%, 0.1)';
+        let feedbackText = '';
+
+        if(finalGrade >= 90) {
+          performanceLevel = 'Excelente';
+          feedbackColor = 'var(--success)';
+          feedbackBg = 'hsla(145, 63%, 42%, 0.1)';
+          feedbackText = '🚀 ¡Excelente trabajo! Ha demostrado un dominio impecable y sobresaliente en todas las habilidades diagnósticas fundamentales correspondientes a su nivel. Su nivel de razonamiento matemático, estructuración procedimental y precisión conceptual es digno de elogio. Continúe con ese ritmo y dedicación.';
+        } else if(finalGrade >= 80) {
+          performanceLevel = 'Muy Bueno';
+          feedbackColor = 'var(--secondary)';
+          feedbackBg = 'hsla(165, 100%, 36%, 0.1)';
+          feedbackText = '🟢 ¡Excelente rendimiento! Posee un dominio muy consolidado y fluido de los indicadores curriculares evaluados. Muestra gran comprensión conceptual y orden procedimental. Se identifican imprecisiones procedimentales aisladas que puede corregir fácilmente con práctica selectiva.';
+        } else if(finalGrade >= 70) {
+          performanceLevel = 'Satisfactorio';
+          feedbackColor = 'var(--info)';
+          feedbackBg = 'hsla(200, 95%, 48%, 0.1)';
+          feedbackText = '🔵 ¡Buen trabajo! Su nivel de logro es satisfactorio. Cuenta con las bases indispensables para avanzar en los contenidos curriculares regulares de su nivel académico. Sin embargo, se aconseja repasar los indicadores específicos marcados como deficientes para evitar vacíos conceptuales acumulativos.';
+        } else if(finalGrade >= 60) {
+          performanceLevel = 'Aprobado Básico';
+          feedbackColor = 'var(--warning)';
+          feedbackBg = 'hsla(45, 100%, 51%, 0.1)';
+          feedbackText = '🟡 Rendimiento básico. Logró superar el umbral de aprobación mínima formativa, lo que demuestra comprensión rudimentaria de las nociones analizadas. Posee bases funcionales pero con debilidades procedimentales notables. Es imperativo estructurar un plan de repaso ordenado para consolidar los indicadores deficientes.';
+        } else {
+          performanceLevel = 'Insuficiente';
+          feedbackColor = 'var(--danger)';
+          feedbackBg = 'hsla(354, 70%, 54%, 0.1)';
+          feedbackText = '🔴 Atención pedagógica inmediata. Su nivel de rendimiento se cataloga como insuficiente, evidenciando dificultades marcadas para comprender u operar con los conceptos evaluados. Es fundamental coordinar con su docente de Matemática sesiones de atención diferenciada y planificar un refuerzo prioritario inmediato sobre los temas del diagnóstico.';
+        }
+
+        // Save diagnostic attempt to local state and localStorage
+        const evaluationRecord = {
+          id: 'diag_' + Date.now(),
+          student: `${this.studentInfo.nombre} ${this.studentInfo.apellido1} ${this.studentInfo.apellido2}`,
+          grade: parseInt(this.selectedGrade),
+          seccion: this.studentInfo.seccion,
+          institucion: this.studentInfo.institucion,
+          emailDestinatario: this.studentInfo.emailDestinatario,
+          fecha: this.studentInfo.fecha,
+          gradePct: finalGrade,
+          scoreValue: earnedScore,
+          totalValue: totalScore,
+          performanceLevel: performanceLevel,
+          answers: studentAnswers,
+          indicators: indicatorsPerformance,
+          surveyTime: document.querySelector('input[name="p_survey_time"]:checked').value,
+          comments: document.getElementById('p_comments').value.trim()
+        };
+
+        this.saveRecord(evaluationRecord);
+
+        // Populate Individual Student Results UI Dashboard
+        this.renderStudentResultScreen(evaluationRecord, feedbackText, feedbackColor, feedbackBg);
+
+        // Execute AJAX payload transfer to FormSubmit (dynamic email target!)
+        this.sendEmailFormSubmit(evaluationRecord);
+
+        // Sync to Google Sheets if configured
+        this.saveToGoogleSheets(evaluationRecord);
+
+        // Transition Screen
+        this.showPage('result');
+      }
+
+      evaluateShortAnswer(studentVal, correctVal) {
+        if (!studentVal) return false;
+        
+        let s = studentVal.trim().toLowerCase().replace(/\s+/g, '');
+        let c = correctVal.trim().toLowerCase().replace(/\s+/g, '');
+        
+        if (s === c) return true;
+        
+        // Try absolute floating evaluation
+        let sf = parseFloat(s.replace(',', '.'));
+        let cf = parseFloat(c.replace(',', '.'));
+        if (!isNaN(sf) && !isNaN(cf) && Math.abs(sf - cf) < 0.01) {
+          return true;
+        }
+        
+        // Support equivalent fraction representation
+        if (c.includes('/') && s.includes('/')) {
+          let sp = s.split('/');
+          let cp = c.split('/');
+          if (sp.length === 2 && cp.length === 2) {
+            let sn = parseFloat(sp[0]);
+            let sd = parseFloat(sp[1]);
+            let cn = parseFloat(cp[0]);
+            let cd = parseFloat(cp[1]);
+            if (!isNaN(sn) && !isNaN(sd) && !isNaN(cn) && !isNaN(cd) && sd !== 0 && cd !== 0) {
+              if (Math.abs((sn/sd) - (cn/cd)) < 0.001) return true;
+            }
+          }
+        }
+        
+        return false;
+      }
+
+      renderStudentResultScreen(record, feedbackText, feedbackColor, feedbackBg) {
+        // Gauges and Metrics
+        const offset = 427 - (427 * record.gradePct / 100);
+        document.getElementById('res_gaugeFill').style.strokeDashoffset = offset;
+        document.getElementById('res_gaugeFill').style.stroke = feedbackColor;
+        document.getElementById('res_scoreText').textContent = record.gradePct + '%';
+        document.getElementById('res_scoreText').style.color = feedbackColor;
+        
+        document.getElementById('res_gradeBadge').textContent = record.performanceLevel;
+        document.getElementById('res_gradeBadge').style.background = feedbackColor;
+        document.getElementById('res_rawScoreText').textContent = `Puntaje: ${record.scoreValue} / ${record.totalValue} puntos obtenidos`;
+        
+        document.getElementById('res_studentIntro').innerHTML = `Estimado estudiante <strong>${record.student}</strong>, de la sección <strong>${record.seccion}</strong>, del <strong>${record.institucion}</strong>. A continuación se presenta el perfil académico detallado resultante de su prueba diagnóstica.`;
+        
+        const feedbackBox = document.getElementById('res_feedbackBox');
+        feedbackBox.style.color = feedbackColor;
+        feedbackBox.style.background = feedbackBg;
+        feedbackBox.style.borderLeft = `5px solid ${feedbackColor}`;
+        feedbackBox.innerHTML = `<strong>Observación Pedagógica General:</strong><br>${feedbackText}`;
+
+        document.getElementById('res_emailSent').textContent = record.emailDestinatario;
+
+        // Dynamic MEP indicators lists
+        const indWrapper = document.getElementById('res_indicatorsWrapper');
+        indWrapper.innerHTML = ''; // reset
+
+        for(const code in record.indicators) {
+          const perf = record.indicators[code];
+          const pct = Math.round((perf.earned / perf.total) * 100);
+          const isMastered = pct >= 60; // 60% threshold for mastery
+
+          const dic = CURRICULAR_DICTIONARY[code] || { desc: "Habilidad oficial MEP", detail: "Indicador del programa de matemática secundaria." };
+
+          const card = document.createElement('div');
+          card.className = `indicator-card ${isMastered ? 'mastered' : 'deficient'}`;
+          
+          card.innerHTML = `
+            <div class="indicator-card-head">
+              <span class="indicator-card-code">${code}</span>
+              <span class="indicator-card-status" style="color: ${isMastered ? 'var(--success)' : 'var(--danger)'}">
+                ${isMastered ? '⭐ Dominado / Logrado' : '⚠️ En Proceso / Deficiente'} (${pct}%)
+              </span>
+            </div>
+            <div class="indicator-card-desc">${dic.desc}</div>
+            <div class="indicator-card-detail">${dic.detail}</div>
+            <div style="font-size: 0.75rem; font-weight: bold; color: #718096; margin-top: 0.2rem;">
+              Puntaje del indicador: ${perf.earned} / ${perf.total} ptos.
+            </div>
+          `;
+          indWrapper.appendChild(card);
+        }
+      }
+
+      // ── DYNAMIC EMAIL INGESTION VIA FORMSUBMIT ───────────────────────────
+      sendEmailFormSubmit(record) {
+        // Construct form elements dynamically in a virtual invisible element
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `https://formsubmit.co/ajax/${record.emailDestinatario}`;
+
+        // Prepare structured table payload data
+        const bodyText = `
+          EVALUACION DIAGNOSTICA MATEMATICA MEP 2026
+          =========================================
+          Estudiante: ${record.student}
+          Nivel: ${record.grade}° Año
+          Sección: ${record.seccion}
+          Institución: ${record.institucion}
+          Fecha: ${record.fecha}
+          
+          RESULTADOS GENERALES
+          -------------------
+          Nota Final: ${record.gradePct}%
+          Puntaje: ${record.scoreValue} / ${record.totalValue} ptos
+          Rendimiento General: ${record.performanceLevel}
+          Tiempo dedicado: ${record.surveyTime}
+          Comentarios del Estudiante: ${record.comments || '(ninguno)'}
+          
+          DETALLE DE RESPUESTAS POR EJERCICIO
+          ---------------------------------
+          ${Object.keys(record.answers).map((qid, idx) => {
+            const ans = record.answers[qid];
+            return `Ítem ${idx + 1}: ${ans.isCorrect ? '✅ LOGRADO' : '❌ DEFICIENTE'} (${ans.scoreValue} ptos) | Estudiante: "${ans.studentAnswer}" | Correcto: "${ans.correctAnswer}" | MEP: ${ans.indicator} ${ans.procedure ? `| Procedimiento: ${ans.procedure}` : ''}`;
+          }).join('\n')}
+          
+          DESEMPEÑO POR INDICADOR CURRICULAR MEP
+          -------------------------------------
+          ${Object.keys(record.indicators).map(code => {
+            const perf = record.indicators[code];
+            const ratio = Math.round((perf.earned / perf.total) * 100);
+            const status = ratio >= 60 ? '⭐ DOMINADO' : '⚠️ EN PROCESO';
+            const dic = CURRICULAR_DICTIONARY[code] || { desc: "Habilidad curricular" };
+            return `${code} (${status} - ${ratio}%): ${dic.desc} | Puntos: ${perf.earned} / ${perf.total}`;
+          }).join('\n')}
+        `;
+
+        const inputs = {
+          "_subject": `📐 Diagnóstico Matemática 2026 — ${record.student} (${record.grade}° Año · ${record.seccion})`,
+          "Estudiante": record.student,
+          "Nivel": `${record.grade}° Año`,
+          "Seccion": record.seccion,
+          "Institucion": record.institucion,
+          "Fecha": record.fecha,
+          "Nota_Final": `${record.gradePct}%`,
+          "Puntaje_Logrado": `${record.scoreValue} / ${record.totalValue} ptos`,
+          "Nivel_Rendimiento": record.performanceLevel,
+          "Tiempo_Dedicado": record.surveyTime,
+          "Comentarios": record.comments || 'Ninguno',
+          "Detalles_Diagnostico": bodyText,
+          "_captcha": "false"
+        };
+
+        // Execute fetch call
+        fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(inputs)
+        })
+        .then(response => response.json())
+        .then(data => {
+          console.log("FormSubmit response", data);
+          const toast = document.createElement('div');
+          toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;padding:1rem 1.5rem;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,0.18);z-index:9999;font-family:Outfit,sans-serif;font-weight:600;max-width:340px;line-height:1.4;transition:opacity 0.5s;';
+          if (data.success === "true" || data.success === true) {
+            toast.style.background = '#2ecc71';
+            toast.style.color = 'white';
+            toast.innerHTML = `✅ Reporte enviado exitosamente al correo <strong>${record.emailDestinatario}</strong>`;
+          } else {
+            toast.style.background = '#e67e22';
+            toast.style.color = 'white';
+            toast.innerHTML = `⚠️ FormSubmit requiere activación.<br>Revise la bandeja de <strong>${record.emailDestinatario}</strong>, busque el correo de activación de FormSubmit, haga clic en el enlace y luego envíe el diagnóstico nuevamente.`;
+          }
+          document.body.appendChild(toast);
+          setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 9000);
+        })
+        .catch(err => {
+          console.error("FormSubmit delivery error", err);
+          const toast = document.createElement('div');
+          toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#e74c3c;color:white;padding:1rem 1.5rem;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,0.18);z-index:9999;font-family:Outfit,sans-serif;font-weight:600;max-width:340px;';
+          toast.textContent = `❌ Error de red al enviar el reporte: ${err.message}`;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 8000);
+        });
+      }
+
+      // ── URL PARAMS — aplicar configuración del docente al cargar ──────────
+      initFromUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const email = params.get('email');
+        const sheets = params.get('sheets');
+        if (email) {
+          const f = document.getElementById('p_email_dest');
+          if (f) f.value = decodeURIComponent(email);
+        }
+        if (sheets) {
+          this.sheetsUrl = decodeURIComponent(sheets);
+          localStorage.setItem('mep_sheets_url', this.sheetsUrl);
+        }
+      }
+
+      // ── GENERADOR DE ENLACE PARA ESTUDIANTES ──────────────────────────────
+      generateStudentLink() {
+        const email = document.getElementById('teacher_email_input').value.trim();
+        if (!email || !email.includes('@')) {
+          alert('⚠️ Por favor ingrese un correo docente válido.');
+          return;
+        }
+        const params = new URLSearchParams();
+        params.set('email', email);
+        if (this.sheetsUrl) params.set('sheets', this.sheetsUrl);
+        const url = window.location.href.split('?')[0] + '?' + params.toString();
+
+        document.getElementById('generated_link_url').value = url;
+        const waMsg = encodeURIComponent('Hola, este es el enlace para completar el Diagnóstico de Matemática MEP 2026: ' + url);
+        document.getElementById('whatsapp_link_btn').href = 'https://wa.me/?text=' + waMsg;
+        const info = document.getElementById('link_sheets_info');
+        if (this.sheetsUrl) {
+          info.innerHTML = '✅ Incluye su Google Sheet — los diagnósticos se guardan en su Drive automáticamente.';
+          info.style.color = 'rgba(255,255,255,0.9)';
+        } else {
+          info.innerHTML = '⚠️ Sin Google Sheet — solo llegan por correo. Configure Sheets arriba para incluirlo en el enlace.';
+          info.style.color = 'rgba(255,220,100,0.95)';
+        }
+        document.getElementById('generated_link_box').style.display = 'block';
+      }
+
+      copyStudentLink() {
+        const url = document.getElementById('generated_link_url').value;
+        navigator.clipboard.writeText(url).then(() => {
+          const btn = document.getElementById('copy_link_btn');
+          btn.textContent = '✅ Copiado';
+          setTimeout(() => { btn.textContent = '📋 Copiar'; }, 2500);
+        });
+      }
+
+      // ── GOOGLE SHEETS INTEGRATION ─────────────────────────────────────────
+      updateSheetsStatus() {
+        const dot = document.getElementById('sheets_status_dot');
+        const txt = document.getElementById('sheets_status_text');
+        const syncBtn = document.getElementById('sheets_sync_btn');
+        const discBtn = document.getElementById('sheets_disconnect_btn');
+        const input = document.getElementById('sheets_url_input');
+        const connBtn = document.getElementById('sheets_connect_btn');
+        if (!dot) return;
+        if (this.sheetsUrl) {
+          dot.style.background = 'var(--success)';
+          txt.textContent = 'Conectado — datos sincronizados con Google Drive';
+          syncBtn.style.display = 'inline-block';
+          discBtn.style.display = 'inline-block';
+          if (input) input.value = this.sheetsUrl;
+          if (connBtn) connBtn.textContent = 'Actualizar URL';
+        } else {
+          dot.style.background = '#cbd5e0';
+          txt.textContent = 'Sin conectar — datos solo en este navegador';
+          syncBtn.style.display = 'none';
+          discBtn.style.display = 'none';
+          if (connBtn) connBtn.textContent = 'Conectar';
+        }
+      }
+
+      toggleSheetsConfig() {
+        const panel = document.getElementById('sheetsConfigPanel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      }
+
+      showScriptCode() {
+        const modal = document.getElementById('scriptCodeModal');
+        const pre = document.getElementById('scriptCodePre');
+        modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
+        pre.textContent = `function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Diagnosticos');
+    if (!sheet) {
+      sheet = ss.insertSheet('Diagnosticos');
+      const h = ['ID','Fecha','Estudiante','Grado','Seccion','Institucion','Nota%','Puntaje','Total','Rendimiento','Tiempo','Comentarios','JSON'];
+      sheet.appendRow(h);
+      sheet.getRange(1,1,1,h.length).setFontWeight('bold').setBackground('#6c5ce7').setFontColor('white');
+    }
+    if (data.action === 'get') {
+      const last = sheet.getLastRow();
+      if (last <= 1) return out({success:true, records:[]});
+      const rows = sheet.getRange(2, 13, last - 1, 1).getValues();
+      const records = rows.map(r => { try { return JSON.parse(r[0]); } catch(x) { return null; }}).filter(Boolean);
+      return out({success:true, records});
+    }
+    if (data.action === 'save') {
+      const d = data.record;
+      sheet.appendRow([d.id, d.fecha, d.student, d.grade+'° Año', d.seccion, d.institucion,
+        d.gradePct+'%', d.scoreValue, d.totalValue, d.performanceLevel, d.surveyTime,
+        d.comments||'', JSON.stringify(d)]);
+      return out({success:true});
+    }
+    return out({success:false, error:'Accion no valida'});
+  } catch(err) {
+    return out({success:false, error:err.toString()});
+  }
+}
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() { return out({info:'Use POST'}); }`;
+      }
+
+      copyScriptCode() {
+        const code = document.getElementById('scriptCodePre').textContent;
+        navigator.clipboard.writeText(code).then(() => {
+          const btn = event.target;
+          btn.textContent = '✅ Copiado';
+          setTimeout(() => btn.textContent = '📋 Copiar todo', 2000);
+        });
+      }
+
+      connectSheets() {
+        const input = document.getElementById('sheets_url_input');
+        const url = input.value.trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          alert('⚠️ Ingrese una URL válida de Google Apps Script.\nDebe comenzar con: https://script.google.com/');
+          return;
+        }
+        const btn = document.getElementById('sheets_connect_btn');
+        btn.textContent = '⏳ Verificando...';
+        btn.disabled = true;
+        fetch(url, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain'},
+          body: JSON.stringify({action: 'get'})
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            this.sheetsUrl = url;
+            localStorage.setItem('mep_sheets_url', url);
+            this.updateSheetsStatus();
+            if (data.records && data.records.length > 0) {
+              this.mergeSheetRecords(data.records);
+            }
+            this.renderAdminDashboard();
+            document.getElementById('sheetsConfigPanel').style.display = 'none';
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#2ecc71;color:white;padding:1rem 1.5rem;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,0.18);z-index:9999;font-family:Outfit,sans-serif;font-weight:600;';
+            toast.textContent = '✅ Conectado exitosamente a Google Sheets';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+          } else {
+            alert('❌ El script respondió con error:\n' + (data.error || 'Verifique que el script esté correctamente desplegado.'));
+          }
+        })
+        .catch(err => {
+          alert('❌ No se pudo conectar.\nVerifique que:\n• La URL sea correcta\n• El acceso sea "Cualquier persona"\n• Haya autorizado el script\n\nError: ' + err.message);
+        })
+        .finally(() => {
+          btn.textContent = this.sheetsUrl ? 'Actualizar URL' : 'Conectar';
+          btn.disabled = false;
+        });
+      }
+
+      disconnectSheets() {
+        if (!confirm('¿Desconectar Google Sheets?\nLos datos locales se conservan en este navegador.')) return;
+        this.sheetsUrl = null;
+        localStorage.removeItem('mep_sheets_url');
+        this.updateSheetsStatus();
+      }
+
+      saveToGoogleSheets(record) {
+        if (!this.sheetsUrl) return;
+        fetch(this.sheetsUrl, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain'},
+          body: JSON.stringify({action: 'save', record})
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (!data.success) console.error('Error al guardar en Sheets:', data.error);
+        })
+        .catch(err => console.error('Error Sheets:', err));
+      }
+
+      syncFromGoogleSheets() {
+        if (!this.sheetsUrl) {
+          this.renderAdminDashboard();
+          return;
+        }
+        const btn = document.getElementById('sheets_sync_btn');
+        if (btn) { btn.textContent = '⏳ Sincronizando...'; btn.disabled = true; }
+        fetch(this.sheetsUrl, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain'},
+          body: JSON.stringify({action: 'get'})
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.records) {
+            this.mergeSheetRecords(data.records);
+          }
+          this.renderAdminDashboard();
+          if (btn) { btn.textContent = '✅ Sincronizado'; btn.disabled = false; setTimeout(() => { btn.textContent = '🔄 Sincronizar'; }, 2500); }
+        })
+        .catch(err => {
+          console.error('Error al sincronizar:', err);
+          this.renderAdminDashboard();
+          if (btn) { btn.textContent = '🔄 Sincronizar'; btn.disabled = false; }
+        });
+      }
+
+      mergeSheetRecords(sheetRecords) {
+        const localIds = new Set(this.records.map(r => r.id));
+        const nuevos = sheetRecords.filter(r => r && r.id && !localIds.has(r.id));
+        if (nuevos.length > 0) {
+          this.records = [...this.records, ...nuevos];
+          try { localStorage.setItem('mep_diagnostic_records', JSON.stringify(this.records)); } catch(e) {}
+        }
+      }
+
+      // ── EXECUTIVE TEACHER DASHBOARD LOGIC ─────────────────────────────────
+      checkAdminAccess() {
+        if(this.activePage === 'admin') {
+          this.showPage('portal'); // toggle back
+          return;
+        }
+        
+        // Open passcode modal
+        document.getElementById('adminPasscodeModal').classList.remove('hidden');
+        document.getElementById('adminPasscodeField').focus();
+      }
+
+      closePasscodeModal() {
+        document.getElementById('adminPasscodeModal').classList.add('hidden');
+        document.getElementById('adminPasscodeField').value = '';
+      }
+
+      verifyAdminPasscode() {
+        const pass = document.getElementById('adminPasscodeField').value.trim().toLowerCase();
+        if(pass === 'admin2026') {
+          this.closePasscodeModal();
+          this.showPage('admin');
+          this.updateSheetsStatus();
+          this.syncFromGoogleSheets();
+        } else {
+          alert("❌ Contraseña incorrecta. Por favor, verifique el código de acceso.");
+        }
+      }
+
+      renderAdminDashboard() {
+        // Apply filters
+        const activeGradeFilter = document.getElementById('af_grade').value;
+        const searchVal = document.getElementById('af_search').value.toLowerCase().trim();
+
+        const filtered = this.records.filter(r => {
+          const matchGrade = activeGradeFilter === 'all' || r.grade.toString() === activeGradeFilter;
+          const matchSearch = r.student.toLowerCase().includes(searchVal) || 
+                              r.seccion.toLowerCase().includes(searchVal) ||
+                              r.institucion.toLowerCase().includes(searchVal);
+          return matchGrade && matchSearch;
+        });
+
+        // Compute KPIs metrics
+        const total = filtered.length;
+        document.getElementById('ak_totalEvaluated').textContent = total;
+
+        if(total === 0) {
+          document.getElementById('ak_avgScore').textContent = '0%';
+          document.getElementById('ak_maxScore').textContent = '0';
+          document.getElementById('ak_minScore').textContent = '0';
+          document.getElementById('ak_studentTableBody').innerHTML = `<tr><td colspan="7" class="text-center" style="padding: 2rem; color: #718096; font-weight: 600;">No se registran diagnósticos que coincidan con los filtros aplicados.</td></tr>`;
+          this.initDistributionChart([0,0,0,0,0]);
+          this.initLevelsChart([0,0,0,0,0]);
+          this.renderItemMatrix([]);
+          return;
+        }
+
+        let sum = 0;
+        let max = 0;
+        let min = 100;
+        const bands = [0, 0, 0, 0, 0]; // Exc, Muy Bueno, Sat, Bas, Ins
+        const gradeAverages = { "7": { sum: 0, count: 0 }, "8": { sum: 0, count: 0 }, "9": { sum: 0, count: 0 }, "10": { sum: 0, count: 0 }, "11": { sum: 0, count: 0 } };
+
+        const tbody = document.getElementById('ak_studentTableBody');
+        tbody.innerHTML = '';
+
+        filtered.forEach(r => {
+          sum += r.gradePct;
+          if(r.gradePct > max) max = r.gradePct;
+          if(r.gradePct < min) min = r.gradePct;
+
+          // Distribution bands
+          if(r.gradePct >= 90) bands[0]++;
+          else if(r.gradePct >= 80) bands[1]++;
+          else if(r.gradePct >= 70) bands[2]++;
+          else if(r.gradePct >= 60) bands[3]++;
+          else bands[4]++;
+
+          // Grade groupings
+          if(gradeAverages[r.grade]) {
+            gradeAverages[r.grade].sum += r.gradePct;
+            gradeAverages[r.grade].count++;
+          }
+
+          // Build row
+          let badgeClass = 'ins';
+          if(r.performanceLevel === 'Excelente') badgeClass = 'exc';
+          else if(r.performanceLevel === 'Muy Bueno') badgeClass = 'vgb';
+          else if(r.performanceLevel === 'Satisfactorio') badgeClass = 'sat';
+          else if(r.performanceLevel === 'Aprobado Básico') badgeClass = 'bas';
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td style="font-weight: 500;">${r.fecha}</td>
+            <td style="font-weight: 700; color: var(--primary);">${r.student}</td>
+            <td>${r.grade}° Año</td>
+            <td style="font-weight: 700;">${r.seccion}</td>
+            <td style="font-weight: 800; color: ${r.gradePct >= 60 ? 'var(--success)' : 'var(--danger)'};">${r.gradePct}%</td>
+            <td><span class="badge-r ${badgeClass}">${r.performanceLevel}</span></td>
+            <td>
+              <button onclick="app.viewStoredRecord('${r.id}')" class="btn-sm primary">🔍 Ver Perfil</button>
+              <button onclick="app.deleteRecord('${r.id}')" class="btn-sm danger" style="margin-left: 0.3rem;">🗑️</button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        // Set KPIs
+        document.getElementById('ak_avgScore').textContent = Math.round(sum / total) + '%';
+        document.getElementById('ak_maxScore').textContent = max;
+        document.getElementById('ak_minScore').textContent = min;
+
+        // Render charts
+        this.initDistributionChart(bands);
+
+        const levelAvgs = [7, 8, 9, 10, 11].map(lvl => {
+          const g = gradeAverages[lvl];
+          return g.count > 0 ? Math.round(g.sum / g.count) : 0;
+        });
+        this.initLevelsChart(levelAvgs);
+
+        // Render item matrix
+        this.renderItemMatrix(filtered);
+      }
+
+      renderItemMatrix(filtered) {
+        const container = document.getElementById('matrizTable');
+        if (!container) return;
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<tbody><tr><td style="padding:1.5rem;color:#718096;font-weight:600;">Sin datos para mostrar. Complete diagnósticos y sincronice.</td></tr></tbody>';
+          return;
+        }
+
+        // Group records by grade
+        const byGrade = {};
+        filtered.forEach(r => {
+          const g = r.grade || 'N/A';
+          if (!byGrade[g]) byGrade[g] = [];
+          byGrade[g].push(r);
+        });
+
+        const thBase = 'padding:0.6rem 0.5rem;text-align:center;font-size:0.75rem;font-weight:700;white-space:nowrap;';
+        const thItem = `${thBase}background:#6c5ce7;color:white;min-width:42px;`;
+        const thInd  = `${thBase}background:#f0edff;color:#6c5ce7;font-size:0.65rem;border-bottom:1px solid #e0d8ff;`;
+        const tdBase = 'padding:0.55rem 0.4rem;text-align:center;border-bottom:1px solid #f0f0f0;font-size:0.9rem;';
+
+        let fullHtml = '';
+
+        Object.keys(byGrade).sort().forEach(grade => {
+          const group = byGrade[grade];
+          const refRecord = group.reduce((a, b) => Object.keys(a.answers||{}).length >= Object.keys(b.answers||{}).length ? a : b);
+          const qIds = Object.keys(refRecord.answers || {});
+
+          if (qIds.length === 0) return;
+
+          const correctCounts = {};
+          qIds.forEach(q => correctCounts[q] = 0);
+
+          // Título de grado (si hay más de un grado)
+          if (Object.keys(byGrade).length > 1) {
+            fullHtml += `<tbody><tr><td colspan="${qIds.length + 3}" style="padding:0.8rem 1rem;background:linear-gradient(90deg,#6c5ce7,#a29bfe);color:white;font-weight:800;font-size:0.92rem;">📚 ${grade}° Año — ${group.length} estudiante${group.length > 1 ? 's' : ''}</td></tr></tbody>`;
+          }
+
+          // — ENCABEZADO —
+          let head = '<thead>';
+          head += '<tr>';
+          head += `<th style="${thBase}background:#6c5ce7;color:white;text-align:left;padding-left:0.9rem;min-width:150px;">Estudiante</th>`;
+          head += `<th style="${thBase}background:#6c5ce7;color:white;min-width:55px;">Sección</th>`;
+          qIds.forEach((qid, i) => {
+            const ind = refRecord.answers[qid]?.indicator || '';
+            head += `<th style="${thItem}" title="${ind}">Í${i + 1}</th>`;
+          });
+          head += `<th style="${thBase}background:#4a3aaa;color:white;min-width:58px;">Logro</th>`;
+          head += '</tr>';
+          // Fila de indicadores abreviados
+          head += '<tr>';
+          head += `<td colspan="2" style="${thInd}text-align:left;padding-left:0.9rem;color:#9b8fcf;font-style:italic;">Indicador →</td>`;
+          qIds.forEach(qid => {
+            const ind = refRecord.answers[qid]?.indicator || '';
+            const short = ind.split('-').pop() || '?';
+            head += `<td style="${thInd}" title="${ind}">${short}</td>`;
+          });
+          head += `<td style="${thInd}"></td></tr>`;
+          head += '</thead>';
+
+          // — FILAS DE ESTUDIANTES —
+          let body = '<tbody>';
+          group.forEach((r, ri) => {
+            const answers = r.answers || {};
+            const correct = Object.values(answers).filter(a => a.isCorrect).length;
+            const pct = qIds.length > 0 ? Math.round((correct / qIds.length) * 100) : 0;
+            const pctColor = pct >= 60 ? '#27ae60' : '#e74c3c';
+            const rowBg = ri % 2 === 0 ? '#ffffff' : '#fafafe';
+
+            body += `<tr style="background:${rowBg};">`;
+            body += `<td style="${tdBase}text-align:left;padding-left:0.9rem;font-weight:600;color:#2d3436;">${r.student}</td>`;
+            body += `<td style="${tdBase}font-weight:600;">${r.seccion}</td>`;
+            qIds.forEach(qid => {
+              const ans = answers[qid];
+              if (ans) {
+                if (ans.isCorrect) correctCounts[qid]++;
+                body += `<td style="${tdBase}" title="Resp: ${ans.studentAnswer} | Correcto: ${ans.correctAnswer}">${ans.isCorrect ? '✅' : '❌'}</td>`;
+              } else {
+                body += `<td style="${tdBase}color:#ccc;">—</td>`;
+              }
+            });
+            body += `<td style="${tdBase}font-weight:800;color:${pctColor};">${pct}%</td>`;
+            body += '</tr>';
+          });
+
+          // — FILA DE % LOGRO GRUPAL —
+          body += '<tr style="background:#f0edff;border-top:2px solid #6c5ce7;">';
+          body += `<td colspan="2" style="padding:0.65rem 0.9rem;font-weight:700;color:#6c5ce7;font-size:0.8rem;">% Logro grupal</td>`;
+          qIds.forEach(qid => {
+            const pct = group.length > 0 ? Math.round((correctCounts[qid] / group.length) * 100) : 0;
+            const col = pct >= 60 ? '#27ae60' : '#e74c3c';
+            body += `<td style="padding:0.65rem 0.4rem;text-align:center;font-weight:800;color:${col};font-size:0.83rem;">${pct}%</td>`;
+          });
+          const avgGrade = group.length > 0 ? Math.round(group.reduce((s, r) => s + r.gradePct, 0) / group.length) : 0;
+          body += `<td style="padding:0.65rem 0.4rem;text-align:center;font-weight:800;color:#6c5ce7;">${avgGrade}%</td>`;
+          body += '</tr></tbody>';
+
+          fullHtml += head + body;
+        });
+
+        container.innerHTML = fullHtml;
+      }
+
+      viewStoredRecord(id) {
+        const record = this.records.find(r => r.id === id);
+        if(!record) return;
+
+        // Simulate individual result render
+        const dicColor = {
+          'Excelente': 'var(--success)', 'Muy Bueno': 'var(--secondary)', 
+          'Satisfactorio': 'var(--info)', 'Aprobado Básico': 'var(--warning)', 'Insuficiente': 'var(--danger)'
+        };
+        const dicBg = {
+          'Excelente': 'hsla(145, 63%, 42%, 0.1)', 'Muy Bueno': 'hsla(165, 100%, 36%, 0.1)', 
+          'Satisfactorio': 'hsla(200, 95%, 48%, 0.1)', 'Aprobado Básico': 'hsla(45, 100%, 51%, 0.1)', 'Insuficiente': 'hsla(354, 70%, 54%, 0.1)'
+        };
+
+        const feedbackText = `Este reporte corresponde a una evaluación diagnóstica previamente completada e integrada de manera consolidada en la base de datos de la institución el ${record.fecha}.`;
+        this.renderStudentResultScreen(record, feedbackText, dicColor[record.performanceLevel], dicBg[record.performanceLevel]);
+        
+        this.showPage('result');
+      }
+
+      deleteRecord(id) {
+        if(!confirm("⚠️ ¿Está completamente seguro de que desea eliminar este registro de evaluación de forma permanente?")) {
+          return;
+        }
+        this.records = this.records.filter(r => r.id !== id);
+        try {
+          localStorage.setItem('mep_diagnostic_records', JSON.stringify(this.records));
+        } catch(e) {
+          console.error(e);
+        }
+        this.renderAdminDashboard();
+      }
+
+      clearDatabase() {
+        if(!confirm("🚨 ¡ADVERTENCIA CRÍTICA!\nEstá a punto de borrar TODOS los registros y estadísticas de diagnósticos del sistema.\nEsta acción es irreversible. ¿Desea proceder?")) {
+          return;
+        }
+        this.records = [];
+        localStorage.removeItem('mep_diagnostic_records');
+        this.renderAdminDashboard();
+      }
+
+      exportToCSV() {
+        if(this.records.length === 0) {
+          alert("⚠️ No hay registros de datos para exportar.");
+          return;
+        }
+
+        // CSV Header
+        let csv = "Fecha,Estudiante,Grado,Seccion,Institucion,Email_Destinatario,Nota_Final,Puntaje_Logrado,Nivel_Rendimiento,Tiempo_Dedicado\n";
+        
+        this.records.forEach(r => {
+          csv += `"${r.fecha}","${r.student}",${r.grade},"${r.seccion}","${r.institucion}","${r.emailDestinatario}",${r.gradePct},${r.scoreValue},"${r.performanceLevel}","${r.surveyTime}"\n`;
+        });
+
+        const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", `Diagnosticos_Institucionales_MEP_2026.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      // ── CHART IMPLEMENTATIONS ───────────────────────────────────────────
+      initDistributionChart(bands) {
+        const ctx = document.getElementById('chartDistribution').getContext('2d');
+        if(this.chartInstances['distribution']) {
+          this.chartInstances['distribution'].destroy();
+        }
+
+        this.chartInstances['distribution'] = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Excelente', 'Muy Bueno', 'Satisfactorio', 'Aprobado Básico', 'Insuficiente'],
+            datasets: [{
+              data: bands,
+              backgroundColor: ['#00B894', '#0984E3', '#74b9ff', '#FDCB6E', '#D63031'],
+              borderWidth: 2,
+              borderColor: 'white'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Outfit', size: 11 } } }
+            }
+          }
+        });
+      }
+
+      initLevelsChart(levelAvgs) {
+        const ctx = document.getElementById('chartLevels').getContext('2d');
+        if(this.chartInstances['levels']) {
+          this.chartInstances['levels'].destroy();
+        }
+
+        this.chartInstances['levels'] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['7° Año', '8° Año', '9° Año', '10° Año', '11° Año'],
+            datasets: [{
+              label: 'Nota Promedio (%)',
+              data: levelAvgs,
+              backgroundColor: 'rgba(108, 92, 231, 0.85)',
+              borderColor: '#6C5CE7',
+              borderWidth: 2,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0, max: 100, ticks: { font: { family: 'Outfit' } } },
+              x: { ticks: { font: { family: 'Outfit' } } }
+            }
+          }
+        });
+      }
+    }
+
+    // Initialize globally
+    let app;
+    document.addEventListener('DOMContentLoaded', () => {
+      app = new AppController();
+    });
+  </script>
+</body>
+</html>
